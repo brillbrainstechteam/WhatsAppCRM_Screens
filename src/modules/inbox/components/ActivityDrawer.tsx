@@ -144,7 +144,7 @@ export function ActivityDrawer({ open, events, onClose }: ActivityDrawerProps) {
         </div>
       ) : (
         <div style={{ paddingTop: 8 }}>
-          {sorted.map((event, i) => (
+          {sorted.map((event) => (
             <EventRow key={event.id} event={event} />
           ))}
           <div style={{ fontSize: 11, color: 'var(--crm-text-muted)', textAlign: 'center', paddingTop: 8 }}>

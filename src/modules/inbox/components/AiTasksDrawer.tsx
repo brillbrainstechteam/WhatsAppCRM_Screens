@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Sparkles, Check, X, Edit3, AlertTriangle, Clock, User, ExternalLink } from 'lucide-react';
-import { Drawer, Button, Avatar } from '@/design-system';
+import { Drawer, Button } from '@/design-system';
 import { findUser } from '@/mock-data';
 import type { AiSuggestedTask } from '../inbox-types';
 

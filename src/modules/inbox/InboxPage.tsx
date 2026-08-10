@@ -154,7 +154,7 @@ export default function InboxPage() {
   const [convSpam, setConvSpam] = useState<Map<string, boolean>>(new Map());
 
   // AI task status overrides
-  const [aiTaskStatuses, setAiTaskStatuses] = useState<Map<string, AiSuggestedTask['status']>>(new Map());
+  const [, setAiTaskStatuses] = useState<Map<string, AiSuggestedTask['status']>>(new Map());
 
   // Locally sent messages per conversation (appended on send)
   const [localMessages, setLocalMessages] = useState<Map<string, InboxMessage[]>>(new Map());

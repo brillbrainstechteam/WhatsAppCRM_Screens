@@ -49,7 +49,7 @@ function AvailabilityDot({ status }: { status: string }) {
 }
 
 export function AssignPopover({
-  open, currentAssigneeId, currentTeamId, conversationNumberId, onClose, onAssign,
+  open, currentAssigneeId, conversationNumberId, onClose, onAssign,
 }: AssignPopoverProps) {
   const [teamFilter, setTeamFilter] = useState<string>('all');
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
