@@ -218,7 +218,7 @@ export const setupSteps: SetupStep[] = [
     id: 'create-template',
     label: 'Create your first message template',
     status: 'incomplete',
-    to: '/templates?drawer=new&returnTo=%2Fdashboard',
+    to: '/templates?modal=create&returnTo=%2Fdashboard',
   },
   {
     id: 'send-test-message',

@@ -80,7 +80,7 @@ export const navItems: NavItem[] = [
     path: '/templates',
     icon: FileText,
     group: 'grow',
-    implemented: false,
+    implemented: true,
     ownership:
       'WhatsApp template repository, guided creation, validation, Meta approval/sync and template governance.',
   },

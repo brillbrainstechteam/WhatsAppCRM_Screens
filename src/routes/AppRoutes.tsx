@@ -13,7 +13,7 @@ import InboxPage from '@/modules/inbox/InboxPage';
 import ReportsPage from '@/modules/reports/ReportsPage';
 import SettingsPage from '@/modules/settings/SettingsPage';
 import TeamAccessPage from '@/modules/team-access/TeamAccessPage';
-import TemplatesPage from '@/modules/templates/TemplatesPage';
+import { TemplatesRoutes } from '@/modules/templates/TemplatesRoutes';
 import NotFoundPage from './NotFoundPage';
 
 /**
@@ -31,7 +31,7 @@ export function AppRoutes() {
         <Route path="contacts/*" element={<ContactsRoutes />} />
         <Route path="inbox/*" element={<InboxPage />} />
         <Route path="calling/*" element={<CallingPage />} />
-        <Route path="templates/*" element={<TemplatesPage />} />
+        <Route path="templates/*" element={<TemplatesRoutes />} />
         <Route path="campaigns/*" element={<CampaignsPage />} />
         <Route path="automation/*" element={<AutomationPage />} />
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
