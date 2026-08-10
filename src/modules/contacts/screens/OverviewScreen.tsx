@@ -6,12 +6,12 @@ import {
   Upload,
   UserRoundX,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
 import { useWorkspace } from '@/app/workspace-context';
-import { AttentionCard, Button, KpiCard } from '@/design-system';
-import { BreakdownBars } from '../components';
+import { AttentionCard, Button, EmptyState, KpiCard } from '@/design-system';
+import { BreakdownBars, contentStateView } from '../components';
 import { mixByOwner, mixBySource, mixByStage, overviewStats } from '../contact-selectors';
 import './OverviewScreen.css';
 
@@ -23,6 +23,7 @@ import './OverviewScreen.css';
 export default function OverviewScreen() {
   const navigate = useNavigate();
   const scopedHref = useScopedHref();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { branchId, whatsappNumberId, branch, whatsappNumber } = useWorkspace();
 
   const scope = {
@@ -30,6 +31,15 @@ export default function OverviewScreen() {
     whatsappNumberId: whatsappNumberId === 'all' ? null : whatsappNumberId,
   };
   const stats = overviewStats(scope);
+
+  const state = searchParams.get('state');
+  const clearState = () =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('state');
+      return next;
+    });
+  const stateView = contentStateView(state, { onRetry: clearState });
 
   const scopeNote = [
     branch ? branch.name : 'All branches',
@@ -61,6 +71,26 @@ export default function OverviewScreen() {
         }
       />
 
+      {stateView ??
+        (state === 'empty' ? (
+          <EmptyState
+            title="No contacts in this workspace yet"
+            description="Add your first contact or import a list to see your operational snapshot here."
+            actions={
+              <Button variant="primary" iconLeft={<Plus />} onClick={() => navigate(scopedHref('/contacts/all', { drawer: 'contact', mode: 'add' }))}>
+                Add contact
+              </Button>
+            }
+          />
+        ) : (
+          <OverviewBody />
+        ))}
+    </div>
+  );
+
+  function OverviewBody() {
+    return (
+      <>
       <section aria-label="Key figures" className="crm-overview__kpis">
         <KpiCard label="Total contacts" value={stats.total} meta="In current scope" />
         <KpiCard label="Active" value={stats.active} meta="Opted-in and engaged" />
@@ -119,6 +149,7 @@ export default function OverviewScreen() {
           <BreakdownBars title="By owner" items={mixByOwner(scope)} total={stats.total} />
         </div>
       </section>
-    </div>
-  );
+      </>
+    );
+  }
 }

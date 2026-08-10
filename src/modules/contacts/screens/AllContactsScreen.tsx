@@ -15,7 +15,7 @@ import {
   type Column,
 } from '@/design-system';
 import { findUser, users, type Contact } from '@/mock-data';
-import { ConsentBadge, ContactIdentity, SalesTierBadge, StageBadge } from '../components';
+import { ConsentBadge, ContactIdentity, contentStateView, SalesTierBadge, StageBadge } from '../components';
 import {
   consentOptions,
   distinctSources,
@@ -23,6 +23,7 @@ import {
   type ContactFilters,
 } from '../contact-selectors';
 import { consentLabel, stageLabel } from '../contact-labels';
+import { can } from '../permissions';
 import './AllContactsScreen.css';
 
 const stageOptions = [
@@ -43,7 +44,7 @@ export default function AllContactsScreen() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const scopedHref = useScopedHref();
-  const { branchId, whatsappNumberId } = useWorkspace();
+  const { branchId, whatsappNumberId, role } = useWorkspace();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -155,6 +156,11 @@ export default function AllContactsScreen() {
     ...users.map((u) => ({ value: u.id, label: u.name })),
   ];
 
+  // `no-results` is handled by the table's empty state below; loading/error
+  // replace the list body entirely.
+  const listState = forcedNoResults ? null : searchParams.get('state');
+  const stateView = contentStateView(listState, { onRetry: () => setParam('state', null) });
+
   return (
     <div className="crm-all">
       <PageHeader
@@ -180,6 +186,9 @@ export default function AllContactsScreen() {
         }
       />
 
+      {stateView}
+      {stateView ? null : (
+      <>
       <div className="crm-all__toolbar">
         <SearchField
           label="Search contacts"
@@ -247,24 +256,33 @@ export default function AllContactsScreen() {
             <span className="crm-all__bulkscope"> of {rows.length} filtered</span>
           </span>
           <div className="crm-all__bulkactions">
-            <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'assign', count: String(selected.size) })}>
-              Assign
-            </Button>
+            {/* Hide bulk actions a role can never perform (hide-vs-disable). */}
+            {can(role, 'assign') ? (
+              <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'assign', count: String(selected.size) })}>
+                Assign
+              </Button>
+            ) : null}
             <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'tags', count: String(selected.size) })}>
               Tags
             </Button>
             <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'stage-followup', count: String(selected.size) })}>
               Stage
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'export', count: String(selected.size) })}>
-              Export
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'consent', count: String(selected.size) })}>
-              Consent
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => openOverlay({ modal: 'confirm', action: 'bulk-delete', count: String(selected.size) })}>
-              Delete
-            </Button>
+            {can(role, 'export') ? (
+              <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'export', count: String(selected.size) })}>
+                Export
+              </Button>
+            ) : null}
+            {can(role, 'assign') ? (
+              <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'consent', count: String(selected.size) })}>
+                Consent
+              </Button>
+            ) : null}
+            {can(role, 'delete') ? (
+              <Button variant="ghost" size="sm" onClick={() => openOverlay({ modal: 'confirm', action: 'bulk-delete', count: String(selected.size) })}>
+                Delete
+              </Button>
+            ) : null}
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
               Clear
             </Button>
@@ -306,6 +324,8 @@ export default function AllContactsScreen() {
       />
 
       <p className="crm-all__count">{rows.length} contacts</p>
+      </>
+      )}
     </div>
   );
 }

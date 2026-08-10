@@ -113,6 +113,37 @@
   font-style: italic;
 }
 
+.crm-c360__masked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--crm-space-1);
+  padding: 2px 8px;
+  border-radius: var(--crm-radius-sm);
+  background: var(--crm-surface-band);
+  color: var(--crm-text-muted);
+  font-weight: var(--crm-weight-regular);
+  font-size: var(--crm-font-size-sm);
+}
+
+.crm-c360__masked svg {
+  width: 13px;
+  height: 13px;
+}
+
+.crm-c360__scope-note {
+  margin-top: var(--crm-space-4);
+  padding: var(--crm-space-3) var(--crm-space-4);
+  border: 1px solid var(--crm-info-200);
+  border-radius: var(--crm-radius-md);
+  background: var(--crm-info-50);
+  color: var(--crm-navy-2);
+  font-size: var(--crm-font-size-sm);
+}
+
+.crm-c360__state {
+  margin-top: var(--crm-space-2);
+}
+
 .crm-c360__timeline {
   display: flex;
   flex-direction: column;

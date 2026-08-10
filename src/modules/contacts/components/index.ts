@@ -12,3 +12,5 @@ export type { DuplicateComparisonRowProps } from './DuplicateComparisonRow';
 export { ContactsSecondaryNav } from './ContactsSecondaryNav';
 export { BreakdownBars } from './BreakdownBars';
 export type { BreakdownBarsProps, BreakdownItem } from './BreakdownBars';
+export { RequireCapability } from './AccessDenied';
+export { contentStateView } from './ScreenState';

@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { RequireCapability } from './components';
 import { ContactsLayout } from './ContactsLayout';
 import { ContactsScreenPlaceholder } from './ContactsScreenPlaceholder';
+import type { Capability } from './permissions';
 import AllContactsScreen from './screens/AllContactsScreen';
 import Customer360Screen from './screens/Customer360Screen';
 import OverviewScreen from './screens/OverviewScreen';
@@ -49,6 +51,24 @@ const implemented: Record<string, ComponentType> = {
   '/contacts/imports/new/results': ImportWizard,
 };
 
+/**
+ * Deep-link capability guards: an agent hitting these routes gets an
+ * access-denied state instead of the protected view (CLAUDE.md §9).
+ */
+const routeGuards: Record<string, { capability: Capability; area: string }> = {
+  '/contacts/imports': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/jobs/:jobId': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/method': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/source': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/mapping': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/validation': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/extraction': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/preview': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/processing': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/imports/new/results': { capability: 'manageImports', area: 'Imports & Sync' },
+  '/contacts/reports': { capability: 'viewReports', area: 'Contact Reports' },
+};
+
 /** Turn an absolute manifest path into a path relative to `/contacts`. */
 function childPath(screen: ContactScreen): string {
   return screen.path.replace(/^\/contacts\/?/, '');
@@ -56,7 +76,15 @@ function childPath(screen: ContactScreen): string {
 
 function screenElement(screen: ContactScreen) {
   const Implemented = implemented[screen.path];
-  return Implemented ? <Implemented /> : <ContactsScreenPlaceholder screen={screen} />;
+  const element = Implemented ? <Implemented /> : <ContactsScreenPlaceholder screen={screen} />;
+  const guard = routeGuards[screen.path];
+  return guard ? (
+    <RequireCapability capability={guard.capability} area={guard.area}>
+      {element}
+    </RequireCapability>
+  ) : (
+    element
+  );
 }
 
 function screenRoute(screen: ContactScreen) {

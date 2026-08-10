@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useWorkspace } from '@/app/workspace-context';
+import { can, type Capability } from '../permissions';
 import './ContactsSecondaryNav.css';
 
 interface SecondaryNavItem {
@@ -18,13 +20,15 @@ interface SecondaryNavItem {
   matchPrefix: string;
   /** `end` for the overview so it isn't active on every child route. */
   end?: boolean;
+  /** When set, the tab is hidden from roles lacking this capability. */
+  requires?: Capability;
 }
 
 const items: SecondaryNavItem[] = [
   { label: 'Overview', to: '/contacts', icon: LayoutGrid, matchPrefix: '/contacts', end: true },
   { label: 'All Contacts', to: '/contacts/all', icon: Users, matchPrefix: '/contacts/all' },
   { label: 'Segments', to: '/contacts/segments', icon: Layers, matchPrefix: '/contacts/segments' },
-  { label: 'Imports & Sync', to: '/contacts/imports', icon: Upload, matchPrefix: '/contacts/imports' },
+  { label: 'Imports & Sync', to: '/contacts/imports', icon: Upload, matchPrefix: '/contacts/imports', requires: 'manageImports' },
   {
     label: 'Data Quality',
     to: '/contacts/data-quality',
@@ -36,6 +40,7 @@ const items: SecondaryNavItem[] = [
     to: '/contacts/reports',
     icon: ChartNoAxesCombined,
     matchPrefix: '/contacts/reports',
+    requires: 'viewReports',
   },
 ];
 
@@ -46,6 +51,7 @@ const items: SecondaryNavItem[] = [
  */
 export function ContactsSecondaryNav() {
   const location = useLocation();
+  const { role } = useWorkspace();
 
   const scope = new URLSearchParams();
   const current = new URLSearchParams(location.search);
@@ -55,7 +61,10 @@ export function ContactsSecondaryNav() {
   }
   const suffix = scope.toString() ? `?${scope.toString()}` : '';
 
-  const activePrefix = items
+  // Hide tabs a role can never open, rather than showing a dead link.
+  const visibleItems = items.filter((item) => !item.requires || can(role, item.requires));
+
+  const activePrefix = visibleItems
     .filter((item) =>
       item.end
         ? location.pathname === item.matchPrefix
@@ -67,7 +76,7 @@ export function ContactsSecondaryNav() {
   return (
     <nav className="crm-contacts-subnav" aria-label="Contacts sections">
       <ul>
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePrefix === item.matchPrefix;
           return (

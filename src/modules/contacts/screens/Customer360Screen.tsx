@@ -8,17 +8,13 @@ import {
   Tag as TagIcon,
   UserCog,
 } from 'lucide-react';
+import { EyeOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
-import {
-  Avatar,
-  Button,
-  ErrorState,
-  Tabs,
-  type TabItem,
-} from '@/design-system';
+import { useWorkspace } from '@/app/workspace-context';
+import { Avatar, Button, ErrorState, Tabs, type TabItem } from '@/design-system';
 import {
   activityForContact,
   findCompany,
@@ -28,12 +24,14 @@ import {
 } from '@/mock-data';
 import {
   ConsentBadge,
+  contentStateView,
   SalesTierBadge,
   SourceBadge,
   StageBadge,
   TimelineItem,
 } from '../components';
 import { consentLabel, salesTierLabel, stageLabel } from '../contact-labels';
+import { can, canViewField, dealValueFor } from '../permissions';
 import './Customer360Screen.css';
 
 const tabs: TabItem[] = [
@@ -58,6 +56,7 @@ export default function Customer360Screen() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const scopedHref = useScopedHref();
+  const { role } = useWorkspace();
 
   const contact = contactId ? findContact(contactId) : undefined;
 
@@ -109,6 +108,12 @@ export default function Customer360Screen() {
     });
 
   const returnTo = `/contacts/customer/${contact.id}`;
+  const state = searchParams.get('state');
+  const stateView = contentStateView(state, {
+    onRetry: () => setSearchParams((prev) => { const n = new URLSearchParams(prev); n.delete('state'); return n; }),
+  });
+  // Owner/manager may reassign and manage consent; agent cannot (hidden).
+  const canManage = can(role, 'assign');
 
   return (
     <div className="crm-c360">
@@ -138,18 +143,22 @@ export default function Customer360Screen() {
             <Button variant="primary" iconLeft={<SquarePen />} onClick={openEdit}>
               Edit
             </Button>
-            <Button variant="ghost" iconLeft={<UserCog />} onClick={() => openOverlay({ drawer: 'assign' })}>
-              Assign
-            </Button>
+            {canManage ? (
+              <Button variant="ghost" iconLeft={<UserCog />} onClick={() => openOverlay({ drawer: 'assign' })}>
+                Assign
+              </Button>
+            ) : null}
             <Button variant="ghost" iconLeft={<TagIcon />} onClick={() => openOverlay({ drawer: 'tags' })}>
               Tags
             </Button>
             <Button variant="ghost" iconLeft={<CalendarClock />} onClick={() => openOverlay({ drawer: 'stage-followup' })}>
               Follow-up
             </Button>
-            <Button variant="ghost" iconLeft={<Radio />} onClick={() => openOverlay({ drawer: 'consent' })}>
-              Consent
-            </Button>
+            {canManage ? (
+              <Button variant="ghost" iconLeft={<Radio />} onClick={() => openOverlay({ drawer: 'consent' })}>
+                Consent
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -186,6 +195,8 @@ export default function Customer360Screen() {
         </div>
       </section>
 
+      {stateView ? <div className="crm-c360__state">{stateView}</div> : (
+      <>
       <Tabs tabs={tabs} activeId={activeTab} onChange={setTab} ariaLabel="Customer sections" />
 
       <section className="crm-c360__panel">
@@ -208,7 +219,9 @@ export default function Customer360Screen() {
               ['Lifecycle stage', stageLabel[contact.stage]],
               ['Sales tier', salesTierLabel[contact.salesTier]],
               ['Owner', owner?.name ?? 'Unassigned'],
-              ['Next follow-up', notSet('Set in Batch 2')],
+              // Sensitive field: hidden entirely from roles without access (no leakage).
+              ['Estimated deal value', canViewField(role, 'dealValue') ? dealValueFor(contact) : <MaskedValue />],
+              ['Next follow-up', <span className="crm-fieldgrid__empty">Set via Follow-up</span>],
             ]}
           />
         ) : null}
@@ -224,14 +237,20 @@ export default function Customer360Screen() {
         ) : null}
 
         {activeTab === 'consent' ? (
-          <FieldGrid
-            fields={[
-              ['Consent state', consentLabel[contact.consent]],
-              ['Recorded via', whatsappNumber?.displayName ?? notSet()],
-              ['Consent date', formatDate(contact.createdAt)],
-              ['Campaign eligibility', contact.consent === 'opted-in' ? 'Eligible' : 'Excluded'],
-            ]}
-          />
+          <>
+            <FieldGrid
+              fields={[
+                ['Consent state', consentLabel[contact.consent]],
+                ['Recorded via', whatsappNumber?.displayName ?? notSet()],
+                ['Consent date', formatDate(contact.createdAt)],
+                ['Campaign eligibility', contact.consent === 'opted-in' ? 'Eligible' : 'Excluded'],
+              ]}
+            />
+            <p className="crm-c360__scope-note">
+              Consent is recorded per WhatsApp number. Opt-in on {whatsappNumber?.displayName ?? 'this number'} does
+              not imply consent on any other connected number.
+            </p>
+          </>
         ) : null}
 
         {activeTab === 'source' ? (
@@ -286,7 +305,18 @@ export default function Customer360Screen() {
           </div>
         ) : null}
       </section>
+      </>
+      )}
     </div>
+  );
+}
+
+/** Sensitive value the acting role may not see. Renders no real data. */
+function MaskedValue() {
+  return (
+    <span className="crm-c360__masked">
+      <EyeOff aria-hidden="true" /> Hidden for your role
+    </span>
   );
 }
 

@@ -111,3 +111,9 @@
     animation: none;
   }
 }
+
+.crm-state-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--crm-space-4);
+}

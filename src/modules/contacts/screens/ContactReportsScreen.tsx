@@ -5,7 +5,7 @@ import { useScopedHref } from '@/app/use-scoped-href';
 import { useWorkspace } from '@/app/workspace-context';
 import { KpiCard, Select } from '@/design-system';
 import { contactsInScope, findUser, type Contact } from '@/mock-data';
-import { BreakdownBars, type BreakdownItem } from '../components';
+import { BreakdownBars, contentStateView, type BreakdownItem } from '../components';
 import { isIncomplete } from '../contact-selectors';
 import { salesTierLabel, stageLabel } from '../contact-labels';
 import './ContactReportsScreen.css';
@@ -77,6 +77,11 @@ export default function ContactReportsScreen() {
 
   const scopeNote = [branch ? branch.name : 'All branches', whatsappNumber ? whatsappNumber.displayName : 'All numbers'].join(' · ');
 
+  const state = searchParams.get('state');
+  const stateView = contentStateView(state, {
+    onRetry: () => setSearchParams((prev) => { const n = new URLSearchParams(prev); n.delete('state'); return n; }),
+  });
+
   return (
     <div className="crm-reports">
       <PageHeader
@@ -98,6 +103,9 @@ export default function ContactReportsScreen() {
         }
       />
 
+      {stateView}
+      {stateView ? null : (
+      <>
       <section className="crm-reports__kpis">
         <KpiCard label="Total contacts" value={total} meta="In current scope" />
         <KpiCard label={`New (last ${period}d)`} value={newInPeriod} meta="Growth" emphasis="gold" />
@@ -118,6 +126,8 @@ export default function ContactReportsScreen() {
           <QualityRow label="Unassigned" value={unassigned} total={total} tone="warn" href={scopedHref('/contacts/data-quality', { tab: 'ownership' })} />
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 }
