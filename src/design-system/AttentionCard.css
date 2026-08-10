@@ -1,8 +1,8 @@
 .crm-attention {
   display: flex;
   align-items: center;
-  gap: var(--crm-space-3);
-  padding: var(--crm-space-4);
+  gap: var(--crm-space-2);
+  padding: var(--crm-space-3);
   border: 1px solid var(--crm-border-subtle);
   border-left-width: 3px;
   border-radius: var(--crm-radius-lg);
@@ -32,14 +32,14 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--crm-radius-md);
 }
 
 .crm-attention__icon svg {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .crm-attention--warn .crm-attention__icon {
