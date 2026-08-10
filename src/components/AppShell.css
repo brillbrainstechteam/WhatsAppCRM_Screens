@@ -23,3 +23,15 @@
   max-width: var(--crm-page-max-width);
   margin: 0 auto;
 }
+
+/* Workspace modules (e.g. Inbox) fill the full content area with no padding. */
+.crm-app-shell__content--workspace {
+  padding: 0;
+  overflow: hidden;
+}
+
+.crm-app-shell__container--workspace {
+  max-width: none;
+  height: 100%;
+  overflow: hidden;
+}

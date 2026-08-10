@@ -10,6 +10,7 @@ import { ContactsRoutes } from '@/modules/contacts/ContactsRoutes';
 import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettingsRoutes';
 import DashboardPage from '@/modules/dashboard/DashboardPage';
 import InboxPage from '@/modules/inbox/InboxPage';
+import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
 import ReportsPage from '@/modules/reports/ReportsPage';
 import SettingsPage from '@/modules/settings/SettingsPage';
 import TeamAccessPage from '@/modules/team-access/TeamAccessPage';
@@ -29,6 +30,7 @@ export function AppRoutes() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard/*" element={<DashboardPage />} />
         <Route path="contacts/*" element={<ContactsRoutes />} />
+        <Route path="inbox/analytics" element={<InboxAnalyticsPage />} />
         <Route path="inbox/*" element={<InboxPage />} />
         <Route path="calling/*" element={<CallingPage />} />
         <Route path="templates/*" element={<TemplatesPage />} />

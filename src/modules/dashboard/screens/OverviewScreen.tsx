@@ -64,7 +64,7 @@ import '../Dashboard.css';
  * separate page per state.
  */
 export default function OverviewScreen() {
-  const { role, branchId, whatsappNumberId, branch, whatsappNumber, currentUser, availableWhatsAppNumbers } =
+  const { role, branchId, whatsappNumberId, whatsappNumber, currentUser, availableWhatsAppNumbers } =
     useWorkspace();
   const { state } = useScreenState();
   const { overrides } = useAlertStatus();
@@ -94,6 +94,11 @@ export default function OverviewScreen() {
   const setupPercent = setupCompletionPercent(steps);
   const alerts = isHealthy ? [] : scopedAlerts(scope, overrides);
 
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> origin/inbox-build
   function handleRefresh() {
     setRefreshing(true);
     window.setTimeout(() => setRefreshing(false), 900);
