@@ -1,0 +1,49 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from '@/components';
+import AiAssistancePage from '@/modules/ai-assistance/AiAssistancePage';
+import AutomationPage from '@/modules/automation/AutomationPage';
+import BillingPage from '@/modules/billing/BillingPage';
+import CallingPage from '@/modules/calling/CallingPage';
+import CampaignsPage from '@/modules/campaigns/CampaignsPage';
+import CatalogueOrdersPage from '@/modules/catalogue-orders/CatalogueOrdersPage';
+import { ContactsRoutes } from '@/modules/contacts/ContactsRoutes';
+import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettingsRoutes';
+import DashboardPage from '@/modules/dashboard/DashboardPage';
+import InboxPage from '@/modules/inbox/InboxPage';
+import ReportsPage from '@/modules/reports/ReportsPage';
+import SettingsPage from '@/modules/settings/SettingsPage';
+import TeamAccessPage from '@/modules/team-access/TeamAccessPage';
+import TemplatesPage from '@/modules/templates/TemplatesPage';
+import NotFoundPage from './NotFoundPage';
+
+/**
+ * Global route table (05_ROUTE_AND_STATE_CONVENTIONS.md).
+ *
+ * Every module owns one top-level path. Sub-routes are added by the module's
+ * own batch — nothing here should encode a screen that has not been specified.
+ */
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard/*" element={<DashboardPage />} />
+        <Route path="contacts/*" element={<ContactsRoutes />} />
+        <Route path="inbox/*" element={<InboxPage />} />
+        <Route path="calling/*" element={<CallingPage />} />
+        <Route path="templates/*" element={<TemplatesPage />} />
+        <Route path="campaigns/*" element={<CampaignsPage />} />
+        <Route path="automation/*" element={<AutomationPage />} />
+        <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
+        <Route path="team-access/*" element={<TeamAccessPage />} />
+        <Route path="ai-assistance/*" element={<AiAssistancePage />} />
+        <Route path="reports/*" element={<ReportsPage />} />
+        {/* Contacts owns its configuration sub-tree; the rest of Settings stays a placeholder. */}
+        <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
+        <Route path="settings/*" element={<SettingsPage />} />
+        <Route path="billing/*" element={<BillingPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}

@@ -1,0 +1,76 @@
+import { NavLink, useLocation } from 'react-router-dom';
+import { useWorkspace } from '@/app/workspace-context';
+import { navGroups, navItems } from '@/routes/navigation';
+import { WorkspaceIdentity } from './WorkspaceIdentity';
+import './GlobalSidebar.css';
+
+/**
+ * Primary module navigation. Modules hidden from the acting role are not
+ * rendered at all — their existence must not be exposed (CLAUDE.md §9).
+ */
+export function GlobalSidebar() {
+  const { visibleModules } = useWorkspace();
+  const location = useLocation();
+
+  // Scope selections travel with navigation so cross-module context survives.
+  const preservedScope = new URLSearchParams();
+  const current = new URLSearchParams(location.search);
+  for (const key of ['role', 'branchId', 'whatsappNumberId']) {
+    const value = current.get(key);
+    if (value) preservedScope.set(key, value);
+  }
+  const suffix = preservedScope.toString() ? `?${preservedScope.toString()}` : '';
+
+  return (
+    <nav className="crm-sidebar" aria-label="Modules">
+      <WorkspaceIdentity />
+
+      <div className="crm-sidebar__scroll">
+        {navGroups.map((group) => {
+          const items = navItems.filter(
+            (item) => item.group === group.key && visibleModules.includes(item.key),
+          );
+          if (items.length === 0) return null;
+
+          return (
+            <section key={group.key} className="crm-sidebar__group">
+              <h2 className="crm-sidebar__group-label">{group.label}</h2>
+              <ul>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.key}>
+                      <NavLink
+                        to={`${item.path}${suffix}`}
+                        className={({ isActive }) =>
+                          isActive ? 'crm-sidebar__link crm-sidebar__link--active' : 'crm-sidebar__link'
+                        }
+                      >
+                        <Icon className="crm-sidebar__icon" aria-hidden="true" />
+                        <span className="crm-sidebar__label">{item.label}</span>
+                        {!item.implemented ? (
+                          <span className="crm-sidebar__pending" title="Not built yet">
+                            •
+                          </span>
+                        ) : null}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+
+      <p className="crm-sidebar__footnote">
+        <span aria-hidden="true">•</span> module not built yet
+      </p>
+
+      <div className="crm-sidebar__endorsement">
+        <span className="crm-sidebar__endorsement-label">An initiative by</span>
+        <span className="crm-sidebar__endorsement-name">BrillBrains Consultants</span>
+      </div>
+    </nav>
+  );
+}
