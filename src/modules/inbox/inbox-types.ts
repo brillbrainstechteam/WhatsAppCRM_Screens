@@ -145,6 +145,26 @@ export interface QuickReply {
   variables: string[];
 }
 
+// ---- Templates (approved WA message templates) ----------------------------
+
+export interface InboxTemplate {
+  id: string;
+  name: string;
+  displayName: string;
+  category: 'marketing' | 'utility' | 'authentication';
+  language: string;
+  status: 'approved' | 'pending' | 'rejected';
+  headerType: 'none' | 'text' | 'image' | 'video' | 'document';
+  headerText?: string;
+  bodyText: string;
+  footer?: string;
+  /** Variable placeholder names in order — correspond to {{1}}, {{2}} etc. */
+  variables: string[];
+  buttons: Array<{ type: 'url' | 'phone' | 'quick-reply'; label: string; value?: string }>;
+  /** Which WA number IDs can use this template. Empty = all. */
+  numberIds: string[];
+}
+
 // ---- AI suggested tasks ----------------------------------------------------
 
 export type AiTaskType = 'follow-up' | 'escalation' | 'demo' | 'callback' | 'quote' | 'other';
@@ -216,6 +236,7 @@ export interface InboxFilterState {
   whatsappNumberIds: string[];
   branchIds: string[];
   replyStatuses: string[];
+  responseWindowStatuses: Array<'active' | 'expiring' | 'expired'>;
   dateFrom: string | null;
   dateTo: string | null;
 }
@@ -229,6 +250,7 @@ export function emptyFilterState(): InboxFilterState {
     whatsappNumberIds: [],
     branchIds: [],
     replyStatuses: [],
+    responseWindowStatuses: [],
     dateFrom: null,
     dateTo: null,
   };
@@ -243,6 +265,7 @@ export function isFilterActive(f: InboxFilterState): boolean {
     f.whatsappNumberIds.length > 0 ||
     f.branchIds.length > 0 ||
     f.replyStatuses.length > 0 ||
+    f.responseWindowStatuses.length > 0 ||
     f.dateFrom !== null ||
     f.dateTo !== null
   );

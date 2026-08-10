@@ -6,9 +6,12 @@ import { MessageBubble, DaySeparator } from './MessageBubble';
 interface MessageHistoryProps {
   messages: InboxMessage[];
   isLoading?: boolean;
+  focusMessageId?: string;
   onShowStatus: (messageId: string) => void;
   onShowFailure: (messageId: string) => void;
   onRetry: (messageId: string) => void;
+  onReply?: (message: InboxMessage) => void;
+  onForward?: (message: InboxMessage) => void;
 }
 
 function formatDateLabel(iso: string): string {
@@ -20,22 +23,27 @@ function formatDateLabel(iso: string): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function isSameDay(a: string, b: string): boolean {
-  return a.slice(0, 10) === b.slice(0, 10);
-}
 
 export function MessageHistory({
   messages,
   isLoading,
+  focusMessageId,
   onShowStatus,
   onShowFailure,
   onRetry,
+  onReply,
+  onForward,
 }: MessageHistoryProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const focusRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'instant' });
-  }, [messages]);
+    if (focusMessageId && focusRef.current) {
+      focusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      bottomRef.current?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, [messages, focusMessageId]);
 
   if (isLoading) {
     return (
@@ -86,14 +94,22 @@ export function MessageHistory({
         if (item.type === 'sep') {
           return <DaySeparator key={`sep-${i}`} label={item.label} />;
         }
+        const isFocused = focusMessageId === item.message.id;
         return (
-          <MessageBubble
+          <div
             key={item.message.id}
-            message={item.message}
-            onShowStatus={onShowStatus}
-            onShowFailure={onShowFailure}
-            onRetry={onRetry}
-          />
+            ref={isFocused ? focusRef : undefined}
+            style={isFocused ? { outline: '2px solid var(--crm-text-brand)', borderRadius: 6 } : undefined}
+          >
+            <MessageBubble
+              message={item.message}
+              onShowStatus={onShowStatus}
+              onShowFailure={onShowFailure}
+              onRetry={onRetry}
+              onReply={onReply}
+              onForward={onForward}
+            />
+          </div>
         );
       })}
       <div ref={bottomRef} />

@@ -205,6 +205,39 @@
   cursor: pointer;
 }
 
+/* Hover action buttons (reply / forward) */
+.crm-msg-bubble__actions {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--crm-surface-raised);
+  border: 1px solid var(--crm-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  z-index: 10;
+}
+
+.crm-msg-bubble__action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--crm-text-muted);
+  border-radius: 4px;
+  transition: background 0.1s, color 0.1s;
+}
+
+.crm-msg-bubble__action-btn:hover {
+  background: var(--crm-bg-tertiary);
+  color: var(--crm-text-primary);
+}
+
 /* Day separator */
 .crm-msg-day-sep {
   display: flex;

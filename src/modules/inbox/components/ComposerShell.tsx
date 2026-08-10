@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Smile,
   Paperclip,
@@ -6,19 +6,27 @@ import {
   Zap,
   Send,
   Lock,
+  X,
+  Reply,
 } from 'lucide-react';
 import { Button, IconButton } from '@/design-system';
-import type { ResponseWindow } from '../inbox-types';
+import type { ResponseWindow, InboxMessage } from '../inbox-types';
 import { ResponseWindowBanner } from './ResponseWindowBadge';
 import './ComposerShell.css';
 
-type ComposerMode = 'reply' | 'note';
+export type ComposerMode = 'reply' | 'note';
 
 interface ComposerShellProps {
   responseWindow: ResponseWindow;
   isSpam: boolean;
   isResolved: boolean;
-  onSend: (text: string, mode: ComposerMode) => void;
+  replyToMessage?: InboxMessage | null;
+  onClearReplyTo?: () => void;
+  /** Text injected from outside (quick replies). Changing this value replaces composer text. */
+  pendingInsert?: string;
+  onPendingInsertConsumed?: () => void;
+  onSend: (text: string, mode: ComposerMode, replyToId?: string) => void;
+  onReopen: () => void;
   onChooseTemplate: () => void;
   onChooseQuickReply: () => void;
   onChooseAttachment: () => void;
@@ -28,7 +36,12 @@ export function ComposerShell({
   responseWindow,
   isSpam,
   isResolved,
+  replyToMessage,
+  onClearReplyTo,
+  pendingInsert,
+  onPendingInsertConsumed,
   onSend,
+  onReopen,
   onChooseTemplate,
   onChooseQuickReply,
   onChooseAttachment,
@@ -36,16 +49,25 @@ export function ComposerShell({
   const [mode, setMode] = useState<ComposerMode>('reply');
   const [text, setText] = useState('');
 
+  // Inject text from quick replies
+  useEffect(() => {
+    if (pendingInsert !== undefined && pendingInsert !== '') {
+      setText(pendingInsert);
+      onPendingInsertConsumed?.();
+    }
+  }, [pendingInsert, onPendingInsertConsumed]);
+
   const canSendFreeform = responseWindow.canSendFreeform && !isSpam && !isResolved;
   const isNoteMode = mode === 'note';
 
   function handleSend() {
     if (!text.trim()) return;
-    onSend(text.trim(), mode);
+    onSend(text.trim(), mode, replyToMessage?.id);
     setText('');
+    onClearReplyTo?.();
   }
 
-  // Fully disabled when spam or resolved
+  // Spam: full disable
   if (isSpam) {
     return (
       <div className="crm-composer">
@@ -57,33 +79,42 @@ export function ComposerShell({
     );
   }
 
-  if (isResolved) {
+  // Resolved: show reopen prompt (allow notes though)
+  if (isResolved && !isNoteMode) {
     return (
       <div className="crm-composer">
+        <div className="crm-composer__mode-bar">
+          <button className="crm-composer__mode-btn crm-composer__mode-btn--active-reply" onClick={() => setMode('reply')}>
+            Reply
+          </button>
+          <button
+            className={`crm-composer__mode-btn${isNoteMode ? ' crm-composer__mode-btn--active-note' : ''}`}
+            onClick={() => setMode('note')}
+          >
+            Internal Note
+          </button>
+        </div>
         <div className="crm-composer__disabled-msg">
           <Lock size={14} />
           This conversation is resolved.{' '}
           <button
-            onClick={() => {}}
+            onClick={onReopen}
             style={{ fontWeight: 600, color: 'var(--crm-text-brand)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
           >
             Reopen
           </button>
-          {' '}to continue.
+          {' '}to send a reply.
         </div>
       </div>
     );
   }
 
-  // Expired window — only template sending allowed
+  // Expired window, reply mode: template-only
   if (!canSendFreeform && !isNoteMode) {
     return (
       <div className="crm-composer">
         <div className="crm-composer__mode-bar">
-          <button
-            className="crm-composer__mode-btn crm-composer__mode-btn--active-reply"
-            onClick={() => setMode('reply')}
-          >
+          <button className="crm-composer__mode-btn crm-composer__mode-btn--active-reply" onClick={() => setMode('reply')}>
             Reply
           </button>
           <button
@@ -131,6 +162,27 @@ export function ComposerShell({
       {!isNoteMode && responseWindow.status === 'expiring' && (
         <div className="crm-composer__window-banner">
           <ResponseWindowBanner window={responseWindow} />
+        </div>
+      )}
+
+      {/* Reply-to context bar */}
+      {replyToMessage && !isNoteMode && (
+        <div className="crm-composer__reply-bar">
+          <Reply size={12} style={{ flexShrink: 0, color: 'var(--crm-text-muted)' }} />
+          <div style={{ flex: 1, overflow: 'hidden' }}>
+            <div style={{ fontSize: 10, color: 'var(--crm-text-muted)', marginBottom: 1 }}>Replying to</div>
+            <div style={{ fontSize: 12, color: 'var(--crm-text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {replyToMessage.text}
+            </div>
+          </div>
+          {onClearReplyTo && (
+            <button
+              onClick={onClearReplyTo}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--crm-text-muted)', flexShrink: 0 }}
+            >
+              <X size={13} />
+            </button>
+          )}
         </div>
       )}
 

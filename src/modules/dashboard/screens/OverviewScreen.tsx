@@ -64,7 +64,7 @@ import '../Dashboard.css';
  * separate page per state.
  */
 export default function OverviewScreen() {
-  const { role, branchId, whatsappNumberId, branch, whatsappNumber, currentUser, availableWhatsAppNumbers } =
+  const { role, branchId, whatsappNumberId, whatsappNumber, currentUser, availableWhatsAppNumbers } =
     useWorkspace();
   const { state } = useScreenState();
   const { overrides } = useAlertStatus();
@@ -94,10 +94,7 @@ export default function OverviewScreen() {
   const setupPercent = setupCompletionPercent(steps);
   const alerts = isHealthy ? [] : scopedAlerts(scope, overrides);
 
-  const scopeNote = [
-    branch ? branch.name : 'All branches',
-    whatsappNumber ? whatsappNumber.displayName : 'All numbers',
-  ].join(' · ');
+
 
   function handleRefresh() {
     setRefreshing(true);

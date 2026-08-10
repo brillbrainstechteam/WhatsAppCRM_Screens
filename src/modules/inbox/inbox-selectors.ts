@@ -111,6 +111,12 @@ export function applyFilters(
     ) {
       return false;
     }
+    if (
+      filters.responseWindowStatuses.length > 0 &&
+      !filters.responseWindowStatuses.includes(c.responseWindow.status)
+    ) {
+      return false;
+    }
     return true;
   });
 }
@@ -186,6 +192,53 @@ export function quickViewCounts(
 
 export function defaultViewForRole(role: RoleKey): QuickViewKey {
   return role === 'agent' ? 'mine' : 'all';
+}
+
+// ---- Message search ------------------------------------------------------
+
+export interface MessageSearchResult {
+  conversationId: string;
+  messageId: string;
+  snippet: string;
+  matchStart: number;
+  matchEnd: number;
+}
+
+export function searchConversationsByMessage(
+  conversations: InboxConversation[],
+  query: string,
+  conversationMessages: Record<string, Array<{ id: string; text: string; direction: string; at: string; isNote: boolean }>>,
+): { conversations: InboxConversation[]; results: MessageSearchResult[] } {
+  if (!query.trim()) return { conversations, results: [] };
+  const q = query.toLowerCase();
+  const results: MessageSearchResult[] = [];
+  const matchedConvIds = new Set<string>();
+
+  for (const conv of conversations) {
+    const msgs = conversationMessages[conv.id] ?? [];
+    for (const msg of msgs) {
+      if (!msg.text) continue;
+      const idx = msg.text.toLowerCase().indexOf(q);
+      if (idx === -1) continue;
+      matchedConvIds.add(conv.id);
+      const start = Math.max(0, idx - 30);
+      const end = Math.min(msg.text.length, idx + q.length + 50);
+      const prefix = start > 0 ? '…' : '';
+      const suffix = end < msg.text.length ? '…' : '';
+      results.push({
+        conversationId: conv.id,
+        messageId: msg.id,
+        snippet: prefix + msg.text.slice(start, end) + suffix,
+        matchStart: idx - start + prefix.length,
+        matchEnd: idx - start + prefix.length + q.length,
+      });
+    }
+  }
+
+  return {
+    conversations: conversations.filter((c) => matchedConvIds.has(c.id)),
+    results,
+  };
 }
 
 // ---- Contact search (conversation search) --------------------------------

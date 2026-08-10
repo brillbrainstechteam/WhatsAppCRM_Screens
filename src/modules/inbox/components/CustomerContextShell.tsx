@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, UserPlus, ExternalLink, Phone, Mail, MapPin, Building2, ShoppingBag, UserCheck2 } from 'lucide-react';
+import { ChevronDown, UserPlus, ExternalLink, ShoppingBag } from 'lucide-react';
 import { Avatar, Button } from '@/design-system';
 import { contacts, findUser } from '@/mock-data';
+
+function nameInitials(name: string): string {
+  return name.split(' ').map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?';
+}
 import type { InboxConversation } from '../inbox-types';
 import { allConversations } from '../inbox-mock-data';
 import './CustomerContextShell.css';
@@ -10,6 +14,7 @@ interface CustomerContextShellProps {
   conversation: InboxConversation;
   onSaveCustomer: () => void;
   onViewFullProfile: (contactId: string) => void;
+  onViewOrders?: (contactId: string) => void;
 }
 
 function CollapsibleSection({
@@ -52,6 +57,7 @@ export function CustomerContextShell({
   conversation: c,
   onSaveCustomer,
   onViewFullProfile,
+  onViewOrders,
 }: CustomerContextShellProps) {
   const contact = c.contactId ? contacts.find((ct) => ct.id === c.contactId) : null;
   const contactOwner = contact?.ownerId ? findUser(contact.ownerId) : null;
@@ -99,7 +105,7 @@ export function CustomerContextShell({
         {contact && (
           <>
             <div className="crm-ctx-profile">
-              <Avatar name={contact.name} size="md" tone="brand" />
+              <Avatar initials={nameInitials(contact.name)} name={contact.name} size="md" />
               <div className="crm-ctx-profile__info">
                 <div className="crm-ctx-profile__name">{contact.name}</div>
                 {contact.company && (
@@ -186,14 +192,16 @@ export function CustomerContextShell({
             <CollapsibleSection title="Orders & Payments" defaultOpen={false}>
               <div style={{ fontSize: 12, color: 'var(--crm-text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <ShoppingBag size={13} />
-                Order history from Catalogue & Orders
+                Order history from Catalogue &amp; Orders
               </div>
-              <button
-                style={{ fontSize: 12, color: 'var(--crm-text-brand)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0, textAlign: 'left' }}
-                onClick={() => {}}
-              >
-                View orders →
-              </button>
+              {onViewOrders && contact && (
+                <button
+                  style={{ fontSize: 12, color: 'var(--crm-text-brand)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0, textAlign: 'left' }}
+                  onClick={() => onViewOrders(contact.id)}
+                >
+                  View orders →
+                </button>
+              )}
             </CollapsibleSection>
           </>
         )}

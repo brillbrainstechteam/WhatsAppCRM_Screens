@@ -1,14 +1,21 @@
-import { CheckCheck, Check, AlertCircle, Bot, Lock } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCheck, Check, AlertCircle, Bot, Lock, Reply, Forward } from 'lucide-react';
 import { Avatar } from '@/design-system';
 import { findUser } from '@/mock-data';
 import type { InboxMessage } from '../inbox-types';
 import './MessageBubble.css';
+
+function nameInitials(name: string): string {
+  return name.split(' ').map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?';
+}
 
 interface MessageBubbleProps {
   message: InboxMessage;
   onShowStatus?: (messageId: string) => void;
   onShowFailure?: (messageId: string) => void;
   onRetry?: (messageId: string) => void;
+  onReply?: (message: InboxMessage) => void;
+  onForward?: (message: InboxMessage) => void;
 }
 
 function formatTime(iso: string): string {
@@ -57,7 +64,8 @@ function MessageStatus({ status, onClick }: { status: InboxMessage['status']; on
   return null;
 }
 
-export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry }: MessageBubbleProps) {
+export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry, onReply, onForward }: MessageBubbleProps) {
+  const [hovered, setHovered] = useState(false);
   // System / event messages
   if (m.kind === 'system') {
     return (
@@ -160,15 +168,20 @@ export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry
   const sender = m.sentById ? findUser(m.sentById) : null;
 
   return (
-    <div className={`crm-msg-bubble crm-msg-bubble--${isOutbound ? 'outbound' : 'inbound'}`}>
+    <div
+      className={`crm-msg-bubble crm-msg-bubble--${isOutbound ? 'outbound' : 'inbound'}`}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{ position: 'relative' }}
+    >
       {!isOutbound && (
         <div className="crm-msg-bubble__avatar">
-          <Avatar name="Customer" size="xs" tone="muted" />
+          <Avatar initials="CU" name="Customer" size="sm" />
         </div>
       )}
       {isOutbound && sender && (
         <div className="crm-msg-bubble__avatar">
-          <Avatar name={sender.name} size="xs" tone="brand" />
+          <Avatar initials={nameInitials(sender.name)} name={sender.name} size="sm" />
         </div>
       )}
 
@@ -184,6 +197,30 @@ export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry
           )}
         </div>
       </div>
+
+      {/* Hover actions */}
+      {hovered && (onReply || onForward) && (
+        <div className="crm-msg-bubble__actions" style={{ [isOutbound ? 'right' : 'left']: '100%' }}>
+          {onReply && (
+            <button
+              className="crm-msg-bubble__action-btn"
+              title="Reply"
+              onClick={() => onReply(m)}
+            >
+              <Reply size={12} />
+            </button>
+          )}
+          {onForward && (
+            <button
+              className="crm-msg-bubble__action-btn"
+              title="Forward"
+              onClick={() => onForward(m)}
+            >
+              <Forward size={12} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

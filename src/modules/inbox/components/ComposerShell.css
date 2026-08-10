@@ -160,3 +160,14 @@
   background: var(--crm-green);
   color: var(--crm-on-dark);
 }
+
+/* Reply-to context bar */
+.crm-composer__reply-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px var(--crm-space-4);
+  background: var(--crm-bg-secondary);
+  border-bottom: 1px solid var(--crm-border-subtle);
+  border-left: 3px solid var(--crm-text-brand);
+}

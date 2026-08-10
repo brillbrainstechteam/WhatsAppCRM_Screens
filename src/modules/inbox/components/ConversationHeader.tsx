@@ -1,15 +1,26 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bot,
   MoreHorizontal,
   UserCheck,
   Tag,
   ChevronDown,
-  CheckCircle,
   Activity,
   Sparkles,
+  ChevronLeft,
+  Users,
+  Phone,
+  Zap,
+  BarChart2,
+  Settings,
 } from 'lucide-react';
 import { Avatar, IconButton } from '@/design-system';
 import { contacts, findUser, findWhatsAppNumber } from '@/mock-data';
+
+function nameInitials(name: string): string {
+  return name.split(' ').map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?';
+}
 import type { InboxConversation } from '../inbox-types';
 import { findLabel } from '../inbox-mock-data';
 import { ResponseWindowBadge } from './ResponseWindowBadge';
@@ -27,6 +38,8 @@ interface ConversationHeaderProps {
   onOpenAiTasks: () => void;
   onOpenHandoff: () => void;
   onOpenMenu: () => void;
+  onOpenCustomerContext?: () => void;
+  onBack?: () => void;
 }
 
 export function ConversationHeader({
@@ -38,8 +51,12 @@ export function ConversationHeader({
   onOpenActivity,
   onOpenAiTasks,
   onOpenHandoff,
-  onOpenMenu,
+  onOpenMenu: _onOpenMenu,
+  onOpenCustomerContext,
+  onBack,
 }: ConversationHeaderProps) {
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
   const contact = c.contactId ? contacts.find((ct) => ct.id === c.contactId) : null;
   const assignee = c.assigneeId ? findUser(c.assigneeId) : null;
   const waNumber = findWhatsAppNumber(c.whatsappNumberId);
@@ -53,6 +70,11 @@ export function ConversationHeader({
 
   return (
     <header className="crm-conv-header">
+      {onBack && (
+        <button className="crm-inbox-back-btn" onClick={onBack}>
+          <ChevronLeft size={14} /> Back
+        </button>
+      )}
       {c.botOwned && (
         <div className="crm-conv-header__bot-banner">
           <Bot size={13} />
@@ -81,7 +103,7 @@ export function ConversationHeader({
       <div className="crm-conv-header__top">
         <div className="crm-conv-header__identity">
           <div className="crm-conv-header__avatar-wrap">
-            <Avatar name={displayName} size="md" tone={c.contactId ? 'brand' : 'muted'} />
+            <Avatar initials={nameInitials(displayName)} name={displayName} size="md" />
             {c.botOwned && (
               <span className="crm-conv-header__bot-badge">
                 <Bot />
@@ -108,14 +130,49 @@ export function ConversationHeader({
         <div className="crm-conv-header__actions">
           {c.aiTaskCount > 0 && (
             <IconButton
-              label="AI suggestions"
+              label={`AI suggestions (${c.aiTaskCount})`}
               icon={<Sparkles size={16} />}
               onClick={onOpenAiTasks}
-              badge={String(c.aiTaskCount)}
             />
           )}
           <IconButton label="Activity" icon={<Activity size={16} />} onClick={onOpenActivity} />
-          <IconButton label="More options" icon={<MoreHorizontal size={16} />} onClick={onOpenMenu} />
+          {onOpenCustomerContext && (
+            <IconButton label="Customer context" icon={<Users size={16} />} onClick={onOpenCustomerContext} />
+          )}
+          <div style={{ position: 'relative' }}>
+            <IconButton label="More options" icon={<MoreHorizontal size={16} />} onClick={() => setMenuOpen((o) => !o)} />
+            {menuOpen && (
+              <div
+                style={{
+                  position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 100,
+                  background: 'var(--crm-bg-primary)', border: '1px solid var(--crm-border)',
+                  borderRadius: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.12)', minWidth: 200, overflow: 'hidden',
+                }}
+              >
+                {[
+                  { icon: <Phone size={13} />, label: 'Schedule call', path: `/calling?sourceModule=inbox&contactId=${c.contactId ?? ''}&conversationId=${c.id}&returnTo=/inbox` },
+                  { icon: <Zap size={13} />, label: 'Automation', path: `/automation?sourceModule=inbox&conversationId=${c.id}&returnTo=/inbox` },
+                  { icon: <BarChart2 size={13} />, label: 'Reports', path: `/reports?sourceModule=inbox&returnTo=/inbox` },
+                  { icon: <Settings size={13} />, label: 'Inbox settings', path: `/settings?section=inbox-config&returnTo=/inbox` },
+                ].map(({ icon, label, path }) => (
+                  <button
+                    key={label}
+                    onClick={() => { setMenuOpen(false); navigate(path); }}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left',
+                      padding: '9px 14px', background: 'none', border: 'none', cursor: 'pointer',
+                      fontSize: 13, color: 'var(--crm-text-primary)', borderBottom: '1px solid var(--crm-border-subtle)',
+                    }}
+                    onMouseOver={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--crm-bg-secondary)'; }}
+                    onMouseOut={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
+                  >
+                    <span style={{ color: 'var(--crm-text-muted)' }}>{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

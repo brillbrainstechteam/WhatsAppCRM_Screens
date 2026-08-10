@@ -5,6 +5,10 @@ import type { InboxConversation } from '../inbox-types';
 import { findLabel } from '../inbox-mock-data';
 import './ConversationRow.css';
 
+function nameInitials(name: string): string {
+  return name.split(' ').map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || '?';
+}
+
 interface ConversationRowProps {
   conversation: InboxConversation;
   isActive: boolean;
@@ -68,7 +72,7 @@ export function ConversationRow({
         <div className="crm-conv-row__checkbox">
           <Checkbox
             checked={isSelected}
-            onChange={(checked) => onToggleBulk(c.id, checked)}
+            onChange={(e) => onToggleBulk(c.id, e.target.checked)}
             label=""
           />
         </div>
@@ -76,9 +80,9 @@ export function ConversationRow({
 
       <div className="crm-conv-row__avatar">
         <Avatar
+          initials={nameInitials(displayName)}
           name={displayName}
           size="sm"
-          tone={c.contactId ? 'brand' : 'muted'}
         />
         {c.botOwned && (
           <span className="crm-conv-row__bot-badge" title="Bot-owned">
