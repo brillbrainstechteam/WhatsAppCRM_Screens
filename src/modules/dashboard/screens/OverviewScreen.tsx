@@ -107,7 +107,7 @@ export default function OverviewScreen() {
   if (isLoading) {
     return (
       <div className="crm-dashboard-overview">
-        <PageHeader title="Dashboard" description={`Loading for ${scopeNote}…`} />
+        <PageHeader title="Dashboard" />
         <LoadingSkeleton height={90} />
         <LoadingSkeleton height={160} />
         <LoadingSkeleton height={220} />
@@ -120,7 +120,6 @@ export default function OverviewScreen() {
     <div className="crm-dashboard-overview">
       <PageHeader
         title="Dashboard"
-        description={`Operational control centre for ${scopeNote}.`}
         actions={
           <DashboardHeaderControls
             lastUpdatedIso={DASHBOARD_REFERENCE_NOW}
@@ -253,6 +252,10 @@ function OwnerManagerOverview({
         <BusinessSnapshotSection snapshot={businessSnapshot} level={policy.businessSnapshot} periodLabel="Last 7 days" />
       ) : null}
 
+      {policy.trends && visibility.trends ? (
+        <TrendsSection series={trendSeries} forceState={isPartialError ? 'error' : undefined} />
+      ) : null}
+
       {policy.whatsappHealth && visibility.whatsappHealth ? (
         <div className="crm-dash-two-col">
           <WhatsAppHealthWidget numbers={numbers} forceHealthy={isHealthy} forcePartial={isPartialError} />
@@ -280,10 +283,6 @@ function OwnerManagerOverview({
 
       {policy.automation && visibility.automation ? (
         <AutomationHealthWidget rows={automations} forceState={isPartialError ? 'disconnected' : undefined} />
-      ) : null}
-
-      {policy.trends && visibility.trends ? (
-        <TrendsSection series={trendSeries} forceState={isPartialError ? 'error' : undefined} />
       ) : null}
 
       {policy.aiSummary && visibility.aiSummary ? <AiSummaryWidget insights={aiInsights} /> : null}

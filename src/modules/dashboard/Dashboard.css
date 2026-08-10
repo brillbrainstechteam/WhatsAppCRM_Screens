@@ -5,14 +5,14 @@
 .crm-dashboard-overview {
   display: flex;
   flex-direction: column;
-  gap: var(--crm-space-6);
+  gap: var(--crm-space-5);
   padding-bottom: var(--crm-space-10);
 }
 
 .crm-dash-section {
   display: flex;
   flex-direction: column;
-  gap: var(--crm-space-3);
+  gap: var(--crm-space-2);
 }
 
 .crm-dash-section__head {
