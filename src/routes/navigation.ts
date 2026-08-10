@@ -40,7 +40,7 @@ export const navItems: NavItem[] = [
     path: '/dashboard',
     icon: LayoutDashboard,
     group: 'operate',
-    implemented: false,
+    implemented: true,
     ownership:
       'Operational control centre: business health, work requiring attention and cross-module summaries with drill-down to exact records.',
   },

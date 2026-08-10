@@ -275,3 +275,164 @@ export interface Automation {
   ownerId: string;
   scope: { branchId?: string; whatsappNumberId?: string };
 }
+
+/* ------------------------------------------------------------------------- */
+/* Dashboard domain (DASHBOARD_GENERATION_SPEC.md). Dashboard summarises and  */
+/* deep-links into the modules above — these types model only what the       */
+/* Dashboard surfaces itself, not full owning-module records.                 */
+/* ------------------------------------------------------------------------- */
+
+/** Mirrors design-system `Severity` — mock-data stays independent of the UI layer. */
+export type DashboardSeverity = 'low' | 'medium' | 'high' | 'critical';
+
+export type AlertCategory =
+  | 'inbox'
+  | 'whatsapp'
+  | 'orders'
+  | 'payments'
+  | 'campaign'
+  | 'automation'
+  | 'team';
+
+export type AlertStatus = 'open' | 'acknowledged' | 'resolved' | 'dismissed';
+
+/** DASH-S02/S03 — an attention item surfaced from an owning module. */
+export interface DashboardAlert {
+  id: string;
+  severity: DashboardSeverity;
+  category: AlertCategory;
+  title: string;
+  description: string;
+  /** Number shown on the Attention card/row (record count, or 1 for a single affected entity). */
+  count: number;
+  /** Human label for the affected record/entity (e.g. a number, a campaign). */
+  affectedEntity: string;
+  branchId?: string;
+  whatsappNumberId?: string;
+  ownerId?: string;
+  detectedAt: string;
+  status: AlertStatus;
+  /** Critical infrastructure alerts persist even if a dismiss is attempted. */
+  dismissible: boolean;
+  /** Informational alerts must not offer a false "Resolve" CTA. */
+  resolvable: boolean;
+  businessImpact: string;
+  recommendedAction: string;
+  ctaLabel: string;
+  ctaTo: string;
+}
+
+export type SetupStepStatus = 'complete' | 'incomplete' | 'blocked';
+
+/** DASH-S04 — one row of workspace setup. */
+export interface SetupStep {
+  id: string;
+  label: string;
+  status: SetupStepStatus;
+  blockedReason?: string;
+  to: string;
+}
+
+export type WorkloadStatus = 'normal' | 'overloaded' | 'inactive';
+
+/** DASH-S01/§8 Team widget — one user's current operational load. */
+export interface TeamWorkloadRow {
+  userId: string;
+  openCount: number;
+  overdueCount: number;
+  unassignedOwnedCount: number;
+  status: WorkloadStatus;
+}
+
+/** DASH-S01 Automation health widget row. */
+export interface AutomationHealthRow {
+  automationId: string;
+  stuckCount: number;
+  stuckSinceHours: number;
+  integrationOk: boolean;
+}
+
+/** DASH-S12/S13 — AI-generated business insight with mandatory evidence. */
+export interface AiInsightItem {
+  id: string;
+  title: string;
+  changeStatement: string;
+  possibleDrivers: string[];
+  affectedArea: string;
+  evidence: { label: string; value: string }[];
+  recommendation: string;
+  actionLabel: string;
+  actionTo: string;
+  confidence: 'low' | 'medium' | 'high';
+}
+
+/** DASH-S11 — one row of workspace activity. */
+export interface ActivityFeedItem {
+  id: string;
+  actorId: string | null;
+  entityLabel: string;
+  entityTo: string;
+  module: ModuleKey;
+  summary: string;
+  status?: string;
+  at: string;
+}
+
+/** DASH-S01 Continue Work widget — a draft/pending item the user can resume. */
+export interface ContinueWorkItem {
+  id: string;
+  module: ModuleKey;
+  title: string;
+  status: string;
+  updatedAt: string;
+  to: string;
+  /** Which acting user this draft belongs to (own-work filtering for agents). */
+  ownerId: string;
+}
+
+/** DASH-S01 Usage/Plan warning — owner/admin visibility only. */
+export interface UsageWarning {
+  id: string;
+  severity: DashboardSeverity;
+  message: string;
+  ctaLabel: string;
+  ctaTo: string;
+}
+
+/** DASH-S01 Orders & Payments widget — commerce is optional per workspace. */
+export interface CommerceSnapshot {
+  openOrders: number;
+  delayedOrders: number;
+  lowStockCount: number;
+  paymentsCollectedLabel: string;
+  paymentsPendingLabel: string;
+}
+
+/** DASH-S01 Trends widget — current vs previous period, presentation only. */
+export interface TrendSeries {
+  id: string;
+  label: string;
+  unit: string;
+  points: number[];
+  currentTotal: number;
+  previousTotal: number;
+}
+
+/** DASH-S01 §7 row 6 — Inbox side of the WhatsApp Health + Inbox widget. */
+export interface InboxSnapshot {
+  unread: number;
+  pendingReply: number;
+  unassigned: number;
+  slaBreach: number;
+}
+
+/** DASH-S01 header business snapshot for the selected period. */
+export interface BusinessSnapshot {
+  newLeads: number;
+  newLeadsDelta: number;
+  openConversations: number;
+  openConversationsDelta: number;
+  orders: number;
+  ordersDelta: number;
+  paymentsCollectedLabel: string;
+}
