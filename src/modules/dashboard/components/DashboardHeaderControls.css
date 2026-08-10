@@ -1,0 +1,31 @@
+.crm-dash-header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--crm-space-2);
+  flex-wrap: wrap;
+}
+
+.crm-dash-header-controls__updated {
+  font-size: var(--crm-font-size-xs);
+  color: var(--crm-text-muted);
+  white-space: nowrap;
+}
+
+.crm-dash-header-controls__spin {
+  animation: crm-dash-spin 0.8s linear infinite;
+}
+
+@keyframes crm-dash-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-dash-header-controls__spin {
+    animation: none;
+  }
+}

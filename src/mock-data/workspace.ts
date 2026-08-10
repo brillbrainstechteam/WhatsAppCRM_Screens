@@ -110,6 +110,46 @@ export const users: User[] = [
     permittedWhatsAppNumberIds: ['wa_delhi_sales'],
     availability: 'available',
   },
+  /* Additional team roster — Dashboard Team Workload widget needs more than one
+     agent per branch to show overloaded/inactive variety. `findUserByRole`
+     still resolves to the three users above (first match wins), so this is a
+     purely additive extension that does not change any existing behaviour. */
+  {
+    id: 'user_rohan',
+    name: 'Rohan Iyer',
+    initials: 'RI',
+    email: 'rohan.iyer@northline.example',
+    role: 'agent',
+    roleLabel: 'Sales Agent',
+    teamId: 'team_delhi_sales',
+    branchId: 'branch_delhi',
+    permittedWhatsAppNumberIds: ['wa_delhi_sales'],
+    availability: 'busy',
+  },
+  {
+    id: 'user_farida',
+    name: 'Farida Khan',
+    initials: 'FK',
+    email: 'farida.khan@northline.example',
+    role: 'agent',
+    roleLabel: 'Support Agent',
+    teamId: 'team_delhi_support',
+    branchId: 'branch_delhi',
+    permittedWhatsAppNumberIds: ['wa_delhi_support'],
+    availability: 'offline',
+  },
+  {
+    id: 'user_karan',
+    name: 'Karan Mehta',
+    initials: 'KM',
+    email: 'karan.mehta@northline.example',
+    role: 'agent',
+    roleLabel: 'Sales Agent',
+    teamId: 'team_mumbai_sales',
+    branchId: 'branch_mumbai',
+    permittedWhatsAppNumberIds: [],
+    availability: 'busy',
+  },
 ];
 
 export const workspace: Workspace = {
