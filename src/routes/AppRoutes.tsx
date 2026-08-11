@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components';
-import AiAssistancePage from '@/modules/ai-assistance/AiAssistancePage';
+import { AiAgentsRoutes } from '@/modules/ai-agents/AiAgentsRoutes';
 import AutomationPage from '@/modules/automation/AutomationPage';
 import BillingPage from '@/modules/billing/BillingPage';
 import CallingPage from '@/modules/calling/CallingPage';
@@ -38,7 +38,7 @@ export function AppRoutes() {
         <Route path="automation/*" element={<AutomationPage />} />
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
         <Route path="team-access/*" element={<TeamAccessPage />} />
-        <Route path="ai-assistance/*" element={<AiAssistancePage />} />
+        <Route path="ai-agents/*" element={<AiAgentsRoutes />} />
         <Route path="reports/*" element={<ReportsPage />} />
         {/* Contacts owns its configuration sub-tree; the rest of Settings stays a placeholder. */}
         <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
