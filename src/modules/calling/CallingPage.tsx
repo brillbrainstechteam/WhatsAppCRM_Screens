@@ -1,6 +1,5 @@
-import { ModulePlaceholder } from '@/components';
+import { CallingRoutes } from './CallingRoutes';
 
-/** Placeholder until the Calling batch. Do not design the module here. */
 export default function CallingPage() {
-  return <ModulePlaceholder moduleKey="calling" />;
+  return <CallingRoutes />;
 }
