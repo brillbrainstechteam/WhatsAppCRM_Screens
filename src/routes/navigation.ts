@@ -70,7 +70,7 @@ export const navItems: NavItem[] = [
     path: '/calling',
     icon: PhoneCall,
     group: 'operate',
-    implemented: false,
+    implemented: true,
     ownership:
       'Call queues, call preparation, outcomes, follow-ups, call history and telephony integration.',
   },

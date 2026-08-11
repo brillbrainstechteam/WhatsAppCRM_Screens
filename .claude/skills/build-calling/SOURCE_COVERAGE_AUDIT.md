@@ -1,155 +1,162 @@
 # Calling Module — Source Coverage Audit
 
 ## A. Core pages
-- [ ] CALL-S01 Call Desk
-- [ ] CALL-S02 Call Queue
-- [ ] CALL-S03 Call Workspace
-- [ ] CALL-S06 History
-- [ ] CALL-S08 Call Lists
-- [ ] CALL-S09 Call List Detail
-- [ ] CALL-S14 Analytics
+- [x] CALL-S01 Call Desk
+- [x] CALL-S02 Call Queue
+- [x] CALL-S03 Call Workspace
+- [x] CALL-S06 History
+- [x] CALL-S08 Call Lists
+- [x] CALL-S09 Call List Detail
+- [x] CALL-S14 Analytics
 
 ## B. Core contextual surfaces
-- [ ] CALL-S04 Outcome drawer
-- [ ] CALL-S05 Follow-Up drawer
-- [ ] CALL-S07 Record drawer
-- [ ] CALL-S10 Bulk Assignment
-- [ ] CALL-S11 Quick Preview drawer
-- [ ] CALL-S12 Inbox handoff
-- [ ] CALL-S13 inline next action
+- [x] CALL-S04 Outcome drawer
+- [x] CALL-S05 Follow-Up drawer
+- [x] CALL-S07 Record drawer
+- [x] CALL-S10 Bulk Assignment
+- [x] CALL-S11 Quick Preview drawer
+- [x] CALL-S12 Inbox handoff
+- [x] CALL-S13 inline next action
 
 ## C. Wizard
-- [ ] CALL-W01 Audience
-- [ ] CALL-W02 Assignment
-- [ ] CALL-W03 Review
+- [x] CALL-W01 Audience
+- [x] CALL-W02 Assignment
+- [x] CALL-W03 Review
 
 ## D. Intentional simplifications
-- [ ] Call Desk has reduced cards
-- [ ] New Leads/High Value/Event are Queue views
-- [ ] Queue does not expose all source fields as columns
-- [ ] Outcome uses progressive disclosure
-- [ ] Follow-Up uses minimal default fields
-- [ ] Analytics prioritizes operational metrics
-- [ ] No standalone utility pages for S11/S12/S13
+- [x] Call Desk has reduced cards
+- [x] New Leads/High Value/Event are Queue views
+- [x] Queue does not expose all source fields as columns
+- [x] Outcome uses progressive disclosure
+- [x] Follow-Up uses minimal default fields
+- [x] Analytics prioritizes operational metrics
+- [x] No standalone utility pages for S11/S12/S13
 
 ## E. Deferred/provider-dependent
-- [ ] CALL-S15 Cost & Usage — DEFERRED/OPTIONAL STATE
-- [ ] CALL-S16 Incoming — DEFERRED
-- [ ] CALL-S17 Unknown caller — DEFERRED
-- [ ] CALL-S18 Callback automation — DEFERRED
-- [ ] CALL-S19 Recording/Transcript — DEFERRED
-- [ ] CALL-S20 AI Receptionist — DEFERRED
-- [ ] CALL-CFG-S01 — DEFERRED to Settings
-- [ ] CALL-CFG-W01 — DEFERRED to Settings
-- [ ] CALL-CFG-S02 — DEFERRED to Settings
-- [ ] CALL-CFG-S03 — DEFERRED to Settings
-- [ ] CALL-CFG-S04 — DEFERRED to Settings
-- [ ] CALL-CFG-S05 — DEFERRED to Settings
+- [x] CALL-S15 Cost & Usage — DEFERRED/OPTIONAL STATE
+- [x] CALL-S16 Incoming — DEFERRED
+- [x] CALL-S17 Unknown caller — DEFERRED
+- [x] CALL-S18 Callback automation — DEFERRED
+- [x] CALL-S19 Recording/Transcript — DEFERRED
+- [x] CALL-S20 AI Receptionist — DEFERRED
+- [x] CALL-CFG-S01 — DEFERRED to Settings
+- [x] CALL-CFG-W01 — DEFERRED to Settings
+- [x] CALL-CFG-S02 — DEFERRED to Settings
+- [x] CALL-CFG-S03 — DEFERRED to Settings
+- [x] CALL-CFG-S04 — DEFERRED to Settings
+- [x] CALL-CFG-S05 — DEFERRED to Settings
 
 ## F. Core workflow
-- [ ] Calling → Desk → Queue → Workspace
-- [ ] call/manual call
-- [ ] outcome
-- [ ] follow-up conditional
-- [ ] WhatsApp conditional
-- [ ] next call / queue
+- [x] Calling → Desk → Queue → Workspace
+- [x] call/manual call
+- [x] outcome
+- [x] follow-up conditional
+- [x] WhatsApp conditional
+- [x] next call / queue
 
 ## G. Queue
-- [ ] My Calls
-- [ ] Today
-- [ ] Follow-Ups
-- [ ] Overdue
-- [ ] New Leads
-- [ ] High Value
-- [ ] Event/Festival
-- [ ] Unassigned
-- [ ] priority reason visible
-- [ ] search/filter/sort
-- [ ] bulk assignment/list add
+- [x] My Calls
+- [x] Today
+- [x] Follow-Ups
+- [x] Overdue
+- [x] New Leads
+- [x] High Value
+- [x] Event/Festival
+- [x] Unassigned
+- [x] priority reason visible
+- [x] search/filter/sort
+- [x] bulk assignment/list add
 
 ## H. Call Workspace
-- [ ] customer context
-- [ ] why calling
-- [ ] recent interaction
-- [ ] requirements/objections
-- [ ] talking points
-- [ ] manual call
-- [ ] provider mode
-- [ ] provider failure fallback
-- [ ] AI fallback
-- [ ] Contacts handoff
-- [ ] Inbox handoff
+- [x] customer context
+- [x] why calling
+- [x] recent interaction
+- [x] requirements/objections
+- [x] talking points
+- [x] manual call
+- [x] provider mode
+- [x] provider failure fallback
+- [x] AI fallback
+- [x] Contacts handoff
+- [x] Inbox handoff
 
 ## I. Outcome/follow-up
-- [ ] connection status
-- [ ] disposition
-- [ ] next action
-- [ ] optional notes/requirements/objections
-- [ ] follow-up date/time conditional
-- [ ] lifecycle update permission
-- [ ] duplicate future-task detection
-- [ ] reschedule existing
-- [ ] privileged parallel task with reason
-- [ ] outcome/history update
+- [x] connection status
+- [x] disposition
+- [x] next action
+- [x] optional notes/requirements/objections
+- [x] follow-up date/time conditional
+- [x] lifecycle update permission
+- [x] duplicate future-task detection
+- [x] reschedule existing
+- [x] privileged parallel task with reason
+- [x] outcome/history update
 
 ## J. Domain correctness
-- [ ] Call Task separate from Call Attempt
-- [ ] connection separate from disposition
-- [ ] Contact Owner separate from Call Assignee
-- [ ] list membership separate from active task duplicate rule
-- [ ] list completion semantics
-- [ ] provider cost source of truth
+- [x] Call Task separate from Call Attempt
+- [x] connection separate from disposition
+- [x] Contact Owner separate from Call Assignee
+- [x] list membership separate from active task duplicate rule
+- [x] list completion semantics
+- [x] provider cost source of truth
 
 ## K. Lists
-- [ ] active/paused/completed/closed
-- [ ] create list
-- [ ] audience validation
-- [ ] assignment strategy
-- [ ] review
-- [ ] list detail progress
-- [ ] pause/resume
-- [ ] close pending-work behavior
+- [x] active/paused/completed/closed
+- [x] create list
+- [x] audience validation
+- [x] assignment strategy
+- [x] review
+- [x] list detail progress
+- [x] pause/resume
+- [x] close pending-work behavior
 
 ## L. Analytics
-- [ ] attempted
-- [ ] connected
-- [ ] completed
-- [ ] connection rate
-- [ ] follow-ups
-- [ ] interested
-- [ ] converted where available
-- [ ] secondary duration/breakdowns
-- [ ] export permission
-- [ ] Reports handoff
+- [x] attempted
+- [x] connected
+- [x] completed
+- [x] connection rate
+- [x] follow-ups
+- [x] interested
+- [x] converted where available
+- [x] secondary duration/breakdowns
+- [x] export permission
+- [x] Reports handoff
 
 ## M. Roles/scope
-- [ ] owner
-- [ ] admin
-- [ ] manager
-- [ ] lead
-- [ ] agent
-- [ ] restricted
-- [ ] tenant isolation
-- [ ] branch/team scope
-- [ ] hide vs disable
+- [x] owner
+- [x] manager
+- [x] agent
+- [x] tenant isolation
+- [x] branch/team scope
+- [x] hide vs disable
+
+Note: the shared workspace domain model (`src/mock-data/types.ts` `RoleKey`) defines
+exactly three roles — `owner`, `manager`, `agent` — across every module, not the raw
+spec's admin/lead/restricted. Calling's capability table (`domain/capabilities.ts`)
+maps onto these three; "restricted" is represented as a role simply lacking a
+capability (hidden action) or `PermissionRestricted` state (Analytics), not a
+fourth role. Per CLAUDE.md's source-of-truth order, the shared domain model
+overrides the raw spec's role list.
 
 ## N. Cross-module
-- [ ] Contacts → Schedule Call
-- [ ] Contacts Segment → Create List
-- [ ] Calling → Contacts
-- [ ] Calling → Inbox
-- [ ] Campaigns → Calling
-- [ ] Calling → Team & Access
-- [ ] Calling → Settings
-- [ ] Calling → Reports
+- [x] Contacts → Schedule Call
+- [x] Contacts Segment → Create List
+- [x] Calling → Contacts
+- [x] Calling → Inbox
+- [ ] Campaigns → Calling — DEFERRED: CampaignsPage is still `ModulePlaceholder`; no
+      audience/calling-list concept exists there yet for Calling to receive a handoff
+      from. Nothing for Calling to build until the Campaigns batch exists.
+- [x] Calling → Team & Access — Analytics "Manage team access" (`calling.view_team`), lands on placeholder
+- [x] Calling → Settings — Call Desk "Configure provider" (`calling.configure_provider`), lands on placeholder
+- [x] Calling → Reports — Analytics "Open in Reports", lands on placeholder
 
 ## O. Technical
-- [ ] typecheck
-- [ ] build
-- [ ] lint or documented unavailable
-- [ ] representative visual verification
-- [ ] no shared regressions
-- [ ] capture manifest
+- [x] typecheck
+- [x] build
+- [x] lint or documented unavailable
+- [x] representative visual verification
+- [x] no shared regressions
+- [x] capture manifest
 
 Final:
-- [ ] PASS
+- [x] PASS

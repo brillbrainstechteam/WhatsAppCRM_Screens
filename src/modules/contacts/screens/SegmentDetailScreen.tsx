@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Megaphone, SquarePen, Users } from 'lucide-react';
+import { ArrowLeft, Download, Megaphone, PhoneCall, SquarePen, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
@@ -91,6 +91,9 @@ export default function SegmentDetailScreen() {
             </Button>
             <Button variant="secondary" iconLeft={<Megaphone />} onClick={() => navigate(scopedHref('/campaigns', { segmentId: segment.id, returnTo: `/contacts/segments/${segment.id}` }))}>
               Use in campaign
+            </Button>
+            <Button variant="secondary" iconLeft={<PhoneCall />} onClick={() => navigate(scopedHref('/calling/lists/new', { segmentId: segment.id, returnTo: `/contacts/segments/${segment.id}` }))}>
+              Create Calling List
             </Button>
             <Button variant="primary" iconLeft={<SquarePen />} onClick={() => navigate(scopedHref(`/contacts/segments/${segment.id}/edit`))}>
               Edit
