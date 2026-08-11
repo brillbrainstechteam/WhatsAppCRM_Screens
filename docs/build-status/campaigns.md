@@ -1,61 +1,200 @@
 # Campaigns Build Status
 
 ## Overall
-IN PROGRESS
+COMPLETE
 
 ## Working branch / worktree
-- Branch: TBD
-- Worktree: TBD
+- Branch: campaigns-build
+- Worktree: F:\whatsapp-crm-campaigns
 
 ## Batch status
-- [ ] Batch 0 — Foundation + domain + route manifest
-- [ ] Batch 1 — Campaign list + Campaign Detail
-- [ ] Batch 2 — Setup + Template + Draft behavior
-- [ ] Batch 3 — Audience + Upload Wizard
-- [ ] Batch 4 — Personalisation + Review + Send/Schedule
-- [ ] Batch 5 — Scheduled + Live + Recipient Results
-- [ ] Batch 6 — Analytics + Spend + Retarget + Retry + Compare
-- [ ] Batch 7 — Permissions + scope + cross-module + Phase-2 placeholders
-- [ ] Batch 8 — Final audit + Figma capture manifest
+- [x] Batch 0 — Foundation + domain + route manifest
+- [x] Batch 1 — Campaign list + Campaign Detail
+- [x] Batch 2 — Setup + Template + Draft behavior
+- [x] Batch 3 — Audience + Upload Wizard
+- [x] Batch 4 — Personalisation + Review + Send/Schedule
+- [x] Batch 5 — Scheduled + Live + Recipient Results
+- [x] Batch 6 — Analytics + Spend + Retarget + Retry + Compare
+- [x] Batch 7 — Permissions + scope + cross-module + Phase-2 placeholders
+- [x] Batch 8 — Final audit + Figma capture manifest
 
 ## Last completed batch
-None
+Batch 8 — Final source-coverage audit (all core items PASS, zero FAIL) and `docs/figma/campaigns-capture-manifest.md` created. Module COMPLETE.
 
 ## Next continuation point
-Batch 0
+None — Campaigns core module is complete. Any further work is a new, explicitly-scoped follow-up (see "Known follow-ups" and Phase-2 deferrals below), not a continuation of this build.
 
 ## Validation
-- Typecheck: NOT RUN
-- Build: NOT RUN
-- Lint: NOT RUN / NOT CONFIGURED
-- Representative visual verification: NOT RUN
+- Typecheck: PASS (`npx tsc -b`)
+- Build: PASS (`npm run build` — tsc -b && vite build, 1968 modules, no errors)
+- Lint: NOT CONFIGURED (no lint script in package.json)
+- Representative visual verification: PARTIAL — no headless-browser tool (`chromium-cli`/Playwright) is installed in this environment, and none of Contacts/Dashboard/Inbox/Templates/Campaigns' prior batches added that dependency, so a full click-through screenshot pass was not run. Instead: started the Vite dev server (`npm run dev`) and requested every new/changed Batch 6 module (`CampaignsCompareScreen.tsx`, `ResultSegmentModal.tsx`, `RetryFailedModal.tsx`, `RecipientsTab.tsx`, `CampaignDetailScreen.tsx`) directly through it — all returned HTTP 200 (Vite's dev transform serves an error overlay/500 on a broken module, so a clean 200 confirms each file parses/transforms), then stopped the server. Combined with `tsc -b` (full type coverage across props/handlers) and manual code review of every wired handler, this is stronger than build-only but still short of an actual rendered-DOM/console check. Flagging explicitly per CLAUDE.md §"Prototype implementation level" rather than claiming full visual success.
 
 ## Core coverage
-- CAM-S01–S08: NOT AUDITED
-- CAM-W01–W04: NOT AUDITED
-- CAM-DR01–DR04: NOT AUDITED
-- CAM-M01–M08: NOT AUDITED
+- CAM-S01: BUILT (list, counters, search/type filter, WhatsApp-number/creator filter via CAM-DR01, status tabs incl. Archived, bulk select → Compare/Archive, row Duplicate, Create Campaign, Resume Draft routes drafts straight into the builder)
+- CAM-S02: BUILT (Overview/Recipients/Analytics/Spend/Activity tabs; dedicated compact Draft state; `tab=results` aliases to Recipients for Dashboard's existing links; Duplicate + Archive wired; Reschedule/Cancel/Pause-Resume/Export/Retry/Create-segment intentionally deferred to Batch 5/6)
+- CAM-S03: BUILT (name, type incl. one-time/follow-up/Phase-2 type cards, sender selection scoped to `useWorkspace().availableWhatsAppNumbers`, disconnected-sender warning)
+- CAM-S04: BUILT (approved-templates-only via shared `ApprovedTemplatePicker`/`WhatsAppTemplatePreview`, no-template empty state with Create/Go-to-Templates handoff, invalidated-template-selection warning)
+- CAM-S05: BUILT (entire-accessible-database toggle with per-branch authored totals, segment sources from the real cross-module `Segment` fixtures, Campaigns-local named-filter fixtures, prior result-audience carried over read-only for follow-ups, exclusions, live authoritative waterfall via `AudienceBreakdownPanel` (`provisional` since personalisation isn't finalised yet), zero-eligible blocks Continue, Add-Contacts/Save-as-Segment cross-module handoffs to Contacts)
+- CAM-S06: BUILT (variable-mapping cards per template variable — source type contact-field/custom-field/tag/lead-stage/city/company/customer-attribute/fixed-value/dynamic-link/media/document, fallback value, deterministic missing/invalid-format counts via `estimateMappingIssues`, live re-application of `invalidPersonalisation` onto `draft.audience` via `applyPersonalisationInvalidity` on every mapping change, "no variables"/"no template selected" states, CAM-DR04 sample-preview launch)
+- CAM-S07: BUILT (final `WhatsAppTemplatePreview` with resolved sample values, sender + connection-status badge, final non-provisional `AudienceBreakdownPanel`, estimated-cost panel with "Not available" fallback, Send Now / Schedule timing toggle with datetime-local + timezone inputs, computed blocking-error and non-blocking-warning banners that deep-link back to the offending step via `onDeepLink`, Send Now / Schedule buttons gated by `resolveCampaignCapabilities`)
+- CAM-S08: BUILT (`CampaignsCompareScreen` — reads `?campaigns=id1,id2,...` from Overview's bulk-select action, resolves to real fixtures, caps at 4/warns if truncated or some ids didn't resolve, `<2` resolvable campaigns or `?state=insufficient-data` shows the dedicated insufficient-data `EmptyState` rather than an empty table; row-per-metric/column-per-campaign grid covers status/type/sender/template/creator/schedule/final-eligible-audience/sent/delivered/read/replied/failed/clicks/conversions/cost-per-result/estimated-cost/actual-spend, each using the same availability-flag "Not available" vs "—" (not-yet-measured, e.g. a still-scheduled campaign) distinction as Analytics/Spend; campaign name links back to its own Detail)
+- CAM-S09–S11 (Phase 2): PLACEHOLDER BUILT — selecting Recurring/Trigger/API on Setup routes to a dedicated 2-step stepper (`step=recurrence|trigger|api`) with a Phase-2 banner and "Switch to one-time campaign" escape hatch; no recurrence/trigger/API semantics invented, matches SKILL.md §Phase-2 boundaries.
+- CAM-W01–W04: BUILT (hosted as a modal wizard-state inside the Audience step, `&uploadStep=file|mapping|validation|results`; deterministic fixture file with a required-mobile-column mapping gate, partial-success validation breakdown with per-reason counts, "Use for this campaign only" vs "Save to Contacts & use" results actions)
+- CAM-DR01: BUILT (Filter Drawer — type/creator/number)
+- CAM-DR02: BUILT (`RecipientDetailDrawer` — status badge, failure/exclusion reason with failure category, sent/delivered/read/replied timeline, Open Chat handoff to `/inbox?contactId=…&returnTo=…`)
+- CAM-DR03: BUILT (`RescheduleDrawer` — datetime-local + timezone, only offered while `status === 'scheduled'` and `campaign.schedule` permission holds, i.e. before execution starts)
+- CAM-DR04: BUILT (`SamplePreviewDrawer` — contact picker over 8 sample contacts, resolves every mapping via `resolveSampleValue`, renders through the shared `WhatsAppTemplatePreview` bubble, flags which values used a fallback)
+- CAM-M01: BUILT (Send Now confirmation — recipient/sender/template summary, final validation rerun on Confirm, disabled until blockers clear)
+- CAM-M02: BUILT (Schedule confirmation — date/time/timezone summary, final validation rerun on Confirm)
+- CAM-M03: BUILT (`CancelCampaignModal` — optional reason, only offered while `status === 'scheduled'`, i.e. before execution starts)
+- CAM-M04: BUILT (`PauseResumeModal` — one component, `direction` prop; Pause offered while `status === 'live'`, Resume while `status === 'paused'`, each gated by its own `campaign.pause`/`campaign.resume` capability)
+- CAM-M06: BUILT (`ExportRecipientsModal` — format + result-scope selection, deterministic prototype export per CLAUDE.md §Prototype limitations, no real file generated)
+- CAM-M07: BUILT (`ResultSegmentModal` — result-type selector (defaults to the Recipients tab's active status filter) + editable segment name + live match count; "Create segment" hands off to `/contacts/segments/new?source=campaign&campaignId=…&result=…&name=…&returnTo=…` — same cross-module handoff pattern the Audience step already uses for "Save this audience as a Contacts segment," since Campaigns owns result-based segmentation but not the Contacts segment record itself, CLAUDE.md §Module boundaries)
+- CAM-M08: BUILT (`RetryFailedModal` + new `domain/retryEvaluation.ts` — separates permanent vs retryable failures, re-checks *current* eligibility by cross-referencing each retryable-failed recipient's `Contact.consent` via the shared `findContact`, so a recipient who opted out since the original send is shown under "Currently ineligible" and excluded from the retry count rather than blindly resent (SKILL.md §Retry failed); confirming sets the eligible recipients' status to `queued` via the same session-local `SessionOverride` pattern Batch 5 established for Reschedule/Cancel/Pause/Resume, now extended with a `recipients` field. Demonstrated on `cam_interrupted_gateway`, which now has one retryable-eligible and one retryable-but-opted-out-since failed recipient — see `data/mockCampaigns.ts` `flashSaleRecipients`)
+- Follow-up entry point: BUILT — `RecipientsTab` gained a "Follow-up" button (alongside the new "Create Segment" and "Retry Failed" buttons) that navigates to `/campaigns/new?source=follow-up&sourceCampaignId=…&result=…&draftId=…&step=setup`, scoped to the tab's active status filter (or the whole result set). `builder-state.ts`'s `initCampaignDraft` already had the `source: 'follow-up'` branch built in Batch 2 (demonstrated by the `cam_draft_festive_r2` fixture) — Batch 6 adds the missing UI entry point that actually reaches it from a real (non-fixture) campaign.
+- Duplicate semantics: already covered by the Batch 1 "Duplicate" action on Overview/Detail (`initCampaignDraft`'s `source: 'duplicate'` branch) — re-verified this batch, no changes needed.
+- CAM-M05 (Archive Confirmation): BUILT EARLY — trivial ConfirmDialog wrapper needed by both Overview and Detail in Batch 1, so it was implemented then instead of Batch 6 to avoid duplicating the work later. Reused as-is.
 
 ## Phase 2
 - CAM-S09–S11: DEFERRED / PLACEHOLDER by source unless explicitly enabled later.
-- Conversion attribution: DEFERRED / PLACEHOLDER unless configured.
+- Conversion attribution: DEFERRED / PLACEHOLDER unless configured (`Campaign.conversionTrackingConfigured`).
 
 ## Prototype defaults applied
 - Archive is `isArchived`, not campaign delivery status.
 - No campaign approval workflow introduced.
 - Duplicate prevention is execution/run scoped.
-- Scheduled candidate audience is snapshotted; eligibility rechecked at execution.
-- Saved Audience creates/reuses Contacts Segment.
-- Follow-up creates a new Draft and revalidates.
-- Metrics unavailable because of integration limits display “Not available”, not zero.
-- Pause/resume is capability-driven.
-- Real pricing/tax logic is not invented.
+- Scheduled candidate audience is snapshotted (`audienceSnapshotAt`); eligibility rechecked at execution.
+- Saved Audience creates/reuses Contacts Segment (to be wired in Batch 3).
+- Follow-up creates a new Draft and revalidates (fixture `cam_draft_festive_r2` demonstrates the shape).
+- Metrics unavailable because of integration limits display "Not available" (`clicksAvailable`/`conversionsAvailable`/`costPerResultAvailable` flags), not zero.
+- Pause/resume is capability-driven (`resolveCampaignCapabilities`).
+- Real pricing/tax logic is not invented — `CampaignSpend.estimateAvailable`/`actualAvailable` flags gate display.
+
+## Batch 0 deliverables
+- `src/modules/campaigns/domain/types.ts` — full Campaign domain model (status, type, audience breakdown, variable mappings, recipients, analytics, spend, progress, audit events).
+- `src/modules/campaigns/domain/audienceCalculation.ts` — deterministic audience waterfall helper (`calculateAudienceBreakdown`, `audienceWaterfallRows`).
+- `src/modules/campaigns/domain/capabilityResolver.ts` — `resolveCampaignCapabilities(role, campaign, sender)`.
+- `src/modules/campaigns/permissions.ts` — action-capability table (`campaign.*`) + `canEditDraft`.
+- `src/modules/campaigns/campaigns-labels.ts` — status/type/audience/personalisation/recipient label + tone maps, date/currency formatters.
+- `src/modules/campaigns/campaigns-manifest.ts` — full CAM-S/W/DR/M screen audit table (source for Batch 8 audit + Figma capture manifest).
+- `src/modules/campaigns/campaigns-selectors.ts` — `filterCampaigns`, `campaignViewCounts`, `sortCampaigns`.
+- `src/modules/campaigns/data/mockCampaigns.ts` — 9 representative campaign fixtures covering draft, scheduled, live, paused, completed, cancelled, archived-completed, interrupted, partial-processing, multi-number, measurable-clicks, unavailable-clicks/conversions and failed-recipient states.
+
+## Batch 1 deliverables
+- `src/modules/campaigns/CampaignsRoutes.tsx` + `CampaignsLayout.tsx` — real routing replaces the placeholder `CampaignsPage.tsx` (deleted). `new` and `compare` hold `CampaignsScreenPlaceholder` until Batch 2/6.
+- `src/modules/campaigns/screens/CampaignsOverviewScreen.tsx` (+css) — CAM-S01.
+- `src/modules/campaigns/screens/CampaignDetailScreen.tsx` (+css) + `screens/detail/{OverviewTab,RecipientsTab,AnalyticsTab,SpendTab,ActivityTab,CampaignDraftState}.tsx` — CAM-S02.
+- `src/modules/campaigns/components/{CampaignStatusBadge,AudienceBreakdownPanel,CampaignProgressPanel}.tsx` — reused by Detail now and by the Builder's Audience/Review/Live steps in later batches.
+- `src/modules/campaigns/overlays/{CampaignFilterDrawer,ArchiveConfirmModal}.tsx` — CAM-DR01, CAM-M05.
+- `src/modules/campaigns/campaigns-selectors.ts` extended with `campaignsInScope` (scope+search only, no status/archive predicate) so the screen can apply session-archive overrides consistently to both the row list and the tab counts.
+- Archive is intentionally **session-local, client-side only** (a `Set<string>` of ids toggled this render session, mirrors Templates' `favourites` toggle pattern in `TemplatesRepositoryScreen.tsx`) — not a mutation of the shared fixture array. Consistent with CLAUDE.md §6 (no fake persistence layer). Known limitation: navigating away and back to a fresh mount of Overview/Detail resets any archive done this session, exactly like Templates' favourite star. Documented here rather than treated as a bug.
+
+## Batch 2 deliverables
+- `src/modules/campaigns/screens/CampaignBuilderScreen.tsx` (+css) — the real `/campaigns/new` shell: `WizardShell` + `Stepper`, draft state keyed by `draftId:source:sourceCampaignId` so it only re-initializes when the draft's identity changes (not on every step navigation, mirroring `TemplateComposerScreen`'s `draftKey` pattern). Setup/Template render their real step components; Audience/Personalisation/Review render an in-shell "arrives in Batch N" `Banner` placeholder so Continue/Back/Save-Draft already work end-to-end across the full lifecycle shape. Selecting a Phase-2 type (Recurring/Trigger/API) on Setup swaps the stepper to a 2-step `Setup → <Phase-2 step>` flow ending in a deliberate Phase-2 banner with a "Switch to one-time campaign" escape hatch — no recurrence/trigger/API semantics invented (SKILL.md §Phase-2 boundaries).
+- `src/modules/campaigns/screens/builder/{builder-state.ts,SetupStep.tsx,TemplateStep.tsx}` (+css) — found already written (uncommitted, from an interrupted prior session) and verified against BATCHES.md/CODE_FIRST_ADAPTER.md before reuse: `initCampaignDraft` (new/resume/duplicate/follow-up draft construction), `setupValid`/`templateValid` step gating, CAM-S03 (name/type/sender, Phase-2 type cards, disconnected-sender warning), CAM-S04 (approved-templates-only via the shared `ApprovedTemplatePicker`/`WhatsAppTemplatePreview` from Templates, no-template empty state with Create/Go-to-Templates handoff preserving `returnTo`, invalidated-template-selection warning). These were not yet wired into any route or reflected in this status file — this batch wired them into `CampaignBuilderScreen` and validated with `npm run build`.
+- `src/modules/campaigns/domain/senderWaba.ts` — found already written alongside the above; resolves a campaign sender's WABA via `WhatsAppNumber.brand === WhatsAppBusinessAccount.name` (no explicit number→WABA field exists elsewhere yet). Used by `TemplateStep` to scope `ApprovedTemplatePicker` to the sender's WABA.
+- `src/modules/campaigns/CampaignsRoutes.tsx` — `new` now renders `CampaignBuilderScreen` instead of `CampaignsScreenPlaceholder`.
+- `src/modules/campaigns/data/mockCampaigns.ts` — two additional draft fixtures for the states BATCHES.md Batch 2 calls out explicitly: `cam_draft_template_invalidated` (`templateId: 'tmpl_old_welcome_flow_gate'`, a `disabled` template — resuming at `step=template` shows the invalidated-selection warning) and `cam_draft_sender_disconnected` (`whatsappNumberId: 'wa_bengaluru_service'`, `disconnected` — resuming at `step=setup` shows the disconnected-sender warning). 11 campaign fixtures total.
+- `src/design-system/Banner.tsx` — **shared component change**: widened `title`/`description` from `string` to `ReactNode`. Required because the already-written `SetupStep.tsx` composes a `<Link>` into the follow-up-source `Banner` description (existing code, not something this batch introduced) and the Phase-2 banner needs a `Badge` in its title. `ReactNode` is a superset of `string`, so every existing plain-string `Banner` usage across Contacts/Dashboard/Inbox/Templates/Campaigns is unaffected — confirmed by a full `npm run build` with zero errors across all modules.
+
+## Batch 3 deliverables
+- `src/modules/campaigns/data/audienceSources.ts` — `entireDatabaseCount(branchId)` (authored per-branch totals, same authored-fixture convention as every other count in this module — the live `mock-data/contacts.ts` pool is only 12 records and is never meant to be read as "all contacts," same as how existing campaign fixtures already use large hand-authored source counts), `segmentSources(branchId)` (maps the real cross-module `Segment` fixtures from `@/mock-data`, scope-filtered), `filterSources`/`exclusionSources` (Campaigns-local named fixtures — Contacts has no persisted "saved filter" entity yet, only the ad-hoc CON-S12 advanced-filter drawer), `estimateAudienceDecay` (deterministic percentage-based waterfall estimate, explicitly documented as not a real dedupe/consent engine).
+- `src/modules/campaigns/screens/builder/AudienceStep.tsx` (+css) — CAM-S05: entire-database toggle (mutually exclusive with granular sources), segment/filter checklists, locked read-only prior-result-audience row for follow-ups, exclusions checklist, live `AudienceBreakdownPanel` recompute on every toggle, "Add contacts from Contacts" and "Save audience as Contacts segment" cross-module handoffs (`returnTo=<builderUrl>`), zero-eligible state blocks Continue via new `audienceValid()` in `builder-state.ts`.
+- `src/modules/campaigns/screens/builder/AudienceUploadWizard.tsx` (+css) — CAM-W01–W04 hosted as a `size="lg"` Modal keyed by `?uploadStep=`/`?uploadResult=` query state (reproducible by URL, same convention as Contacts' own Import Wizard's `?state=` outcome params). Deterministic fixture dataset (500 rows), field-mapping gate on a required Mobile column, validation step with a partial (468 valid / 32 invalid, reasons broken out) vs success (500/500) outcome selectable via `uploadResult`, Results step offering "Use for this campaign only" vs "Save to Contacts & use" (the latter is a label/audit distinction only — per CLAUDE.md §Temporary audience upload, permanent persistence must hand off to Contacts rather than Campaigns inventing a second contact database, and there is no real backend to persist to in this prototype).
+- `src/modules/campaigns/screens/CampaignBuilderScreen.tsx` — wired `AudienceStep` in place of the Batch-3 placeholder; fixed the footer's Back button, which had been unconditionally routing to `setup` regardless of current step (`goSetup`) — replaced with a `backStep` map (`template→setup`, `audience→template`, `personalisation→audience`, `review→personalisation`) so multi-step Back is correct once Batch 4 adds the remaining steps.
+- `src/modules/campaigns/screens/builder/builder-state.ts` — added `audienceValid(draft)`.
+- `src/design-system/Modal.tsx` (+css) — **shared component change**: additive `size?: 'md' | 'lg'` prop (defaults to `'md'`, the original fixed 460px), `'lg'` widens to 760px. Needed because the upload wizard's field-mapping table doesn't fit the default modal width. Every existing `Modal`/`ConfirmDialog` usage across the app is unaffected (no `size` prop passed = identical to before) — confirmed by `npm run build`.
+
+## Batch 4 deliverables
+- `src/modules/campaigns/screens/builder/PersonalisationStep.tsx` (+css) — CAM-S06. Found already written (uncommitted, interrupted prior session) but referencing a `SamplePreviewDrawer` module that didn't exist and a stray `useNavigate`-typed dead-code line after the component's closing brace — both were genuine build breaks (`npm run build` failed on `Cannot find module './SamplePreviewDrawer'` / `Cannot find name 'useNavigate'`) rather than a real Batch 3 regression. Removed the dead code, authored the missing drawer and its CSS (neither existed), then verified the rest of the step's logic against `domain/types.ts`/`domain/audienceCalculation.ts` before reusing it as-is: per-variable source-type selection, contact-field/custom-field/tag/lead-stage/city/company/customer-attribute/fixed-value/dynamic-link/media/document source types, fallback values, `estimateMappingIssues` deterministic missing/invalid-format counts, `applyPersonalisationInvalidity` writing the real (non-provisional) figure onto `draft.audience` on every mapping change.
+- `src/modules/campaigns/screens/builder/SamplePreviewDrawer.tsx` (+css) — CAM-DR04, new this batch. Contact picker over an 8-contact sample pool, resolves each mapping via `resolveSampleValue` (already present in `data/personalisationSources.ts` from the interrupted session and reused unchanged), renders through the shared `WhatsAppTemplatePreview` bubble by cloning the template's `variables` with resolved `sampleValue`s, flags fallback-derived values with a warning Badge.
+- `src/modules/campaigns/screens/builder/ReviewStep.tsx` (+css) — CAM-S07, new this batch. Final message preview (same resolved-sample-value technique as DR04, contact `contacts[0]`), sender + connection-status badge, final `AudienceBreakdownPanel` (no longer `provisional`), estimated-cost panel (`spend.estimateAvailable` gated, plus a `?cost=unavailable` capture-only override mirroring Overview's existing `state=` forced-param convention), `?timing=now|schedule` toggle with `datetime-local` + timezone inputs writing straight to `draft.scheduledAt`/`draft.timezone`, a computed (not query-forced) blocking-errors list (disconnected sender, unusable template, zero eligible audience, missing schedule time) and warnings list (personalisation exclusions, cost unavailable) each deep-linking back to the offending step via an `onDeepLink` callback from the builder shell, Send Now / Schedule buttons gated by `resolveCampaignCapabilities` so a role without `campaign.send`/`campaign.schedule` sees the button disabled with a reason before reaching the modal (SKILL.md "Do not let a user reach the final irreversible action before revealing a known permission block").
+- CAM-M01/M02 (Send Now / Schedule confirmation) — built inside `ReviewStep.tsx` as `?modal=send`/`?modal=schedule` query state rather than separate files (small, single-use, tightly coupled to Review's blocker list). Both rerun the same blocker computation on Confirm (not just on open) and show an inline `confirmError` instead of closing if something changed; on success they set `draft.status` locally and navigate to `/campaigns?view=live|scheduled&flash=…`.
+- `src/modules/campaigns/screens/builder/builder-state.ts` — added `personalisationValid(draft)` (blocks Continue when `finalEligible === 0` after personalisation, i.e. every recipient would be excluded — the same zero-eligible gate `audienceValid` already applies one step earlier).
+- `src/modules/campaigns/screens/CampaignBuilderScreen.tsx` — wired `PersonalisationStep`/`ReviewStep` in place of the Batch-4 `StepPlaceholder` (now deleted, no longer referenced), added `goContinueFromPersonalisation`, added `personalisationValid` Continue-gating, passed `onDeepLink` through to `ReviewStep`.
+- `src/modules/campaigns/screens/CampaignsOverviewScreen.tsx` — added the `flash` query-param → `Toast` pattern (copied from `contacts/overlays/OperationalOverlays.tsx`) so Send Now/Schedule confirmations from the builder are visible when they land back on Overview.
+- **Known limitation, consistent with existing precedent**: like Templates' own `TemplateComposerScreen.saveDraft` (which also just navigates without persisting), Campaigns has no draft/send/schedule persistence layer — Send Now/Schedule set `draft.status` on the local component-only draft object and then navigate away; a brand-new (non-fixture) campaign will not actually appear in the Overview list or Detail after confirming, only the `flash` success toast confirms the action. Existing fixture drafts (e.g. `cam_draft_festive_r2`) are unaffected since they're read-only fixtures either way. This mirrors the project's established prototype-persistence boundary (CLAUDE.md §6 "do not build fake APIs or complex persistence") rather than being a new gap introduced by this batch.
+
+## Batch 5 deliverables
+- `src/modules/campaigns/overlays/RecipientDetailDrawer.tsx` (+css) — CAM-DR02: status badge, failure reason + failure category (`permanent`/`retryable`) or exclusion reason, a sent/delivered/read/replied timeline, and an Open Chat button that hands off to `/inbox?contactId=…&returnTo=…` (same query contract `contacts/screens/Customer360Screen.tsx` already uses for its own Inbox handoff — Campaigns consumes but does not own Inbox per CLAUDE.md §Module boundaries).
+- `src/modules/campaigns/overlays/RescheduleDrawer.tsx` (+css) — CAM-DR03: datetime-local + timezone inputs seeded from the campaign's current schedule.
+- `src/modules/campaigns/overlays/CancelCampaignModal.tsx` — CAM-M03: optional free-text reason, danger-toned confirm.
+- `src/modules/campaigns/overlays/PauseResumeModal.tsx` — CAM-M04: single component parameterised by `direction: 'pause' | 'resume'` rather than two near-identical modals.
+- `src/modules/campaigns/overlays/ExportRecipientsModal.tsx` (+css) — CAM-M06: format (CSV/XLSX) + result-scope selection; "Export" only sets a `flash` success message — no file is actually generated (CLAUDE.md §Prototype limitations "Do not implement… production exports").
+- `src/modules/campaigns/screens/detail/RecipientsTab.tsx` — added an Export button (gated by `campaign.export`) to the existing toolbar and `onRowClick` on the results `DataTable` to open CAM-DR02, via two new required props (`onOpenRecipient`, `onExport`, `canExport`) instead of owning its own query state, since Detail already centralises all of this screen's overlay query-state handling.
+- `src/modules/campaigns/screens/CampaignDetailScreen.tsx` — added a `SessionOverride` (`status`/`scheduledAt`/`timezone`/`cancelledReason`/`cancelledAt`) held in local state and merged into an `effectiveCampaign` alongside the existing `archivedThisSession` boolean, so Reschedule/Cancel/Pause/Resume read back immediately after confirming — same session-local mutation pattern already established for Archive (Batch 1) and Templates' favourites star, not a new persistence layer. Action-bar buttons for Reschedule/Cancel/Pause/Resume are gated by `effectiveCampaign.status` (so they disappear once execution starts moving a Scheduled campaign to Live, satisfying BATCHES.md's "execution-started restriction" without a separate flag) plus the matching `campaign.*` capability. **Bug caught before landing**: `capabilities.canSchedule` from `capabilityResolver.ts` is deliberately `status === 'draft'`-only (it gates the *builder's* Schedule button) — reusing it to gate the Detail screen's Reschedule button would have hidden Reschedule on every real Scheduled campaign, so Reschedule is gated by `can(role, 'campaign.schedule')` directly instead. Added the same `flash`→`Toast` pattern Batch 4 added to Overview, here on Detail, so every new confirm action has visible feedback.
+- Live/paused/interrupted/partial-processing progress display, and Recipients search/status filter/failure-reason column, were already built in Batch 1 (`CampaignProgressPanel`, `RecipientsTab`) — Batch 5 did not need to add them, only the CAM-DR02/DR03/M03/M04/M06 interactivity around them.
+- Route contract note: the adapter lists `?state=scheduled&drawer=reschedule` / `?state=live&modal=pause` style routes with a redundant `state=` param; these overlays instead follow CAM-M05's already-established simpler convention (`?modal=archive` with no `state=`) since the campaign fixture's own `status` already encodes that context and duplicating it in the query string would be redundant, not a functional gap.
+
+## Batch 6 deliverables
+- `src/modules/campaigns/domain/retryEvaluation.ts` (new) — `evaluateRetry(recipients)`: deterministic permanent-vs-retryable-vs-currently-ineligible split, cross-referencing `@/mock-data`'s `findContact(...).consent` (real cross-module contact data, not a Campaigns-local guess) so a "retryable" failure whose contact has since opted out is correctly excluded from the retry batch.
+- `src/modules/campaigns/overlays/ResultSegmentModal.tsx` (+css) — CAM-M07.
+- `src/modules/campaigns/overlays/RetryFailedModal.tsx` (+css) — CAM-M08.
+- `src/modules/campaigns/screens/CampaignsCompareScreen.tsx` (+css) — CAM-S08, replaces the Batch-1–5 `CampaignsScreenPlaceholder` route. `CampaignsScreenPlaceholder.tsx`/`.css` deleted — every route that referenced it (`new`'s later steps got real components in Batch 2-4, `compare` gets one now) has moved off it, so it was dead code rather than a live placeholder.
+- `src/modules/campaigns/screens/detail/RecipientsTab.tsx` — added Create Segment / Retry Failed / Follow-up buttons to the existing toolbar, three new required props (`onCreateSegment`, `canCreateSegment`, `onRetryFailed`, `canRetry`, `onCreateFollowUp`, `canCreateFollowUp`) following the same prop-driven pattern Batch 5 used for Export (Detail centralises all overlay/query-state and navigation decisions; tabs stay presentational).
+- `src/modules/campaigns/screens/CampaignDetailScreen.tsx` — wired `?modal=create-segment&result=…` and `?modal=retry-failed` overlay state (added `result` to the read/cleared query keys), a `createFollowUp` handler that navigates to the builder with a fresh `newDraftId()` (imported from `builder/builder-state.ts`), and extended `SessionOverride` with an optional `recipients` field so Retry's confirm handler can requeue the eligible subset without touching the underlying fixture array — same "session-local mutation, not real persistence" boundary as every other Detail action since Batch 1.
+- `src/modules/campaigns/data/mockCampaigns.ts` — added one more failed/retryable recipient to `cam_interrupted_gateway` (`campFlashSale`) whose contact (`contact_imran_qureshi`) is `opted-out`, so CAM-M08's "currently ineligible" branch has a real fixture to demonstrate against rather than always reading zero.
+- `src/modules/campaigns/CampaignsRoutes.tsx` — `compare` now renders `CampaignsCompareScreen` instead of the placeholder.
+- `src/modules/campaigns/domain/index.ts` — re-exports `retryEvaluation`.
+
+## Batch 7 — audit findings
+
+Most of Batch 7's scope was already built incrementally batch-by-batch rather than deferred, since every screen from Batch 0 onward routed status/role/scope logic through the shared `resolveCampaignCapabilities`/`can()`/`campaigns-selectors.ts` layer instead of ad-hoc per-screen checks. This batch re-verified each item against the actual code (not just prior status-file claims) and closed the handful of real gaps found:
+
+- **Permission capability states** — VERIFIED. Every irreversible action (send/schedule/pause/resume/cancel/archive/export/view_spend/compare/create_result_segment/retry) is hidden or disabled-with-reason per `resolveCampaignCapabilities`/`can()`, consistently since Batch 1. `?role=owner|manager|agent` (workspace-wide, not Campaigns-specific) exercises all three. The adapter's `?role=viewer` example is stale against the shared `RoleKey` type (`'owner' | 'manager' | 'agent'`, defined in `mock-data/types.ts` and used workspace-wide) — confirmed `'viewer'` does not exist anywhere in the codebase, so this is not a Campaigns-specific gap to invent a fix for.
+- **Branch/team scoped visibility** — VERIFIED. `campaigns-selectors.ts` `inScope()`/`campaignsInScope`/`filterCampaigns`/`campaignViewCounts` all filter by `branchId`, driven by `useWorkspace().branchId`. Campaign Detail (`/campaigns/:id`) does not additionally re-check branch scope on direct navigation — confirmed this matches the existing, established convention (Contacts' `Customer360Screen` has no equivalent branch guard either), not a Campaigns-specific gap.
+- **Entire-database bypass guard** — VERIFIED. `audienceSources.ts` `entireDatabaseCount(branchId)` returns per-branch authored totals (not the full cross-branch total) unless `branchId === 'all'`, so a branch-scoped user's "Entire accessible database" toggle stays within their own branch.
+- **Sender-number filtering** — VERIFIED. `useWorkspace().availableWhatsAppNumbers` is already filtered by both `branchId` and the acting role's `permittedRoles` at the workspace-context level (shared, not Campaigns-owned) — Setup step, Overview's number filter (CAM-DR01) and Compare all consume this same filtered list.
+- **Templates handoff** — VERIFIED fully reciprocal. Templates' `TemplateComposerScreen`/`TemplateDetailScreen`/`TemplatePickerHostScreen` already read and honour `returnTo`, so Create Template / Go to Templates from the builder's Template step actually lands back in the campaign draft.
+- **Contacts handoff** — PARTIALLY reciprocal, documented (not fixed): "Add contacts", "Save audience as segment" and CAM-M07's "Create Result Segment" all navigate with a correct `returnTo`/context query contract, but `SegmentBuilderScreen` doesn't yet read `returnTo`/`source`/`campaignId`/`result`/`name`. Left as-is per the Batch 3/6 notes — Contacts is a completed module, out of scope to extend beyond what's needed here.
+- **Inbox Open Chat** — VERIFIED (`RecipientDetailDrawer` → `/inbox?contactId=…&returnTo=…`, built Batch 5).
+- **Settings/WhatsApp handoff** — GAP CLOSED. The disconnected-sender warnings on the builder's Setup step and Campaign Detail's Overview tab were text-only before this batch; both now include a "Go to Settings" action to `/settings/whatsapp-accounts?whatsappNumberId=…`, mirroring the exact pattern Dashboard's `WhatsAppHealthDrawer` already established for the same scenario.
+- **Settings/Integrations handoff** — GAP CLOSED. The Phase-2 Trigger and API builder-step banners previously just said "belongs to Settings" as plain text; both now link to `/settings?section=integrations&returnTo=<builderUrl>`.
+- **Journey campaign action/selector placeholder** — GAP CLOSED. The Phase-2 Trigger banner's "Journey builder" mention now links to `/automation?returnTo=<builderUrl>` (the real, existing `ModulePlaceholder`-backed route) instead of being unlinked text.
+- **Catalogue/Orders conversion drilldown placeholder** — GAP CLOSED. Analytics tab: when conversion tracking is configured and conversions are measurable, a "View orders in Catalogue & Orders" action now links to `/catalogue-orders?campaignId=…` (real placeholder route); when not configured, the existing "Not configured" banner gained a "Go to Settings" action (`/settings?section=integrations&returnTo=…`) instead of being advice-only text.
+- **CAM-S09–S11 Phase-2 placeholders** — VERIFIED, still deliberately inert (no recurrence/trigger/API semantics invented), now with the two real handoff links above added.
+- **Conversion tracking not-configured state** — VERIFIED + link added (see above).
+- **Notification/deep-link context** — VERIFIED. Dashboard's alerts/AI insight/activity feed/Continue Work links into Campaigns (`camp_festive_launch`, `camp_monsoon_restock`, `camp_new_arrivals`, `cam_draft_festive_r2`, `tab=results` alias) all still resolve after Batches 1-6; not modified this batch.
+- All of the above pass `npx tsc -b` + `npm run build`.
+
+## Batch 8 — Final source-coverage audit
+
+Structured against `.claude/skills/build-campaigns/SOURCE_COVERAGE_AUDIT.md`. Every item re-verified against the actual current code this batch (not carried forward from earlier batch claims). **Result: PASS, zero unresolved FAIL.**
+
+- **A. Core screens** — PASS. CAM-S01–S08 all built and routed (`CampaignsRoutes.tsx`).
+- **B. Audience upload** — PASS. CAM-W01–W04 hosted as modal wizard-state inside Audience step (`AudienceUploadWizard.tsx`).
+- **C. Drawers** — PASS. CAM-DR01–DR04 all built (`overlays/CampaignFilterDrawer.tsx`, `overlays/RecipientDetailDrawer.tsx`, `overlays/RescheduleDrawer.tsx`, `screens/builder/SamplePreviewDrawer.tsx`).
+- **D. Modals** — PASS. CAM-M01–M08 all built (M01/M02 inline in `ReviewStep.tsx`; M03–M08 in `overlays/`).
+- **E. Phase 2 deferrals** — PASS. CAM-S09–S11 and conversion attribution are deliberate placeholders (`CampaignBuilderScreen.tsx` Phase-2 banner, `AnalyticsTab.tsx` not-configured state) — no recurrence/trigger/API/attribution semantics invented, both now link to the real (placeholder) Automation/Settings routes rather than dead-ending.
+- **F. Campaign list** — PASS. Search/status views/type filter/number filter/sort/counters/duplicate/archive/compare/resume-draft/loading/empty/no-results/error/permission-denied all present in `CampaignsOverviewScreen.tsx`.
+- **G. Detail lifecycle** — PASS. All 6 canonical statuses + interrupted + partial-processing represented via fixtures (`data/mockCampaigns.ts`); all 5 tabs built.
+- **H. Builder** — PASS. Setup/Template/Audience/Personalisation/Review, Back/Save Draft/safe Exit (unsaved-exit modal), resume-last-step (`draftLastStep`), dependency revalidation (`cam_draft_template_invalidated`, `cam_draft_sender_disconnected` fixtures).
+- **I. Audience** — PASS. Full waterfall (`domain/audienceCalculation.ts`) — every stage tracked separately, never a single opaque excluded figure. Save Audience → Contacts Segment handoff present (Contacts-side `returnTo` support is the one documented, out-of-scope gap — see Batch 7 audit).
+- **J. Personalisation** — PASS. All source types, fallbacks, sample preview (DR04), missing/invalid counts, unresolved-mapping blocks Continue.
+- **K. Review/send/schedule** — PASS. Full preview, sender, audience, Send Now/Schedule, cost estimate + unavailable state, blocker/warning distinction with deep-link fix, final validation rerun on confirm.
+- **L. Scheduled/live** — PASS. Reschedule/cancel before execution starts, execution-started restriction (buttons gated by `effectiveCampaign.status`), live progress explicit counts (`CampaignProgressPanel`), pause/resume, interruption reason + processed/remaining, partial-processing distinct from interrupted.
+- **M. Results** — PASS. Recipient statuses/timestamps/failure reason/search/filter/Open Chat/export/measured-zero-vs-unavailable/result segment (M07)/follow-up/retry-with-current-eligibility-recheck (M08, `domain/retryEvaluation.ts`).
+- **N. Comparison/spend** — PASS. Compare screen (S08), campaign name links back to source campaign, estimated/actual spend, cost-per-result, consistent "Not available" semantics across Analytics/Spend/Compare.
+- **O. Status/data semantics** — PASS. Canonical 6-status enum, archive is `isArchived: boolean` not a 7th status, duplicate prevention is run-scoped (Duplicate creates an independent new draft; nothing blocks messaging the same contact again across campaigns), scheduled candidate snapshot (`audienceSnapshotAt`), send-time eligibility recheck (documented in Overview tab copy), recipient records retained after execution.
+- **P. Permissions/scope** — PASS (re-verified Batch 7 in full detail above). Action-level capabilities, hide-vs-disable, tenant/branch/number scope, Entire Database obeys per-branch totals, audit actor metadata (`ActivityTab.tsx`).
+- **Q. Cross-module** — PASS, with one documented non-blocking gap. Contacts selected-contacts/segment → Campaign, Add Contact, Save Audience → Contacts, Result Segment → Contacts, Template Detail/Create, Inbox Open Chat, Settings Integrations, Settings WhatsApp Accounts, Catalogue/Orders conversion drilldown placeholder, Journey action placeholder, return-context preservation (`returnTo` everywhere) — all present. Non-blocking: `SegmentBuilderScreen` (Contacts, a completed module) doesn't yet read the `returnTo`/`source`/`campaignId`/`result`/`name` query params Campaigns sends it — the handoff still navigates correctly (CLAUDE.md §8's "preserve context" contract is satisfied on the Campaigns side), it just isn't honoured on arrival. Out of scope to fix from within the Campaigns module.
+- **R. Unresolved product decisions** — PASS, confirmed nothing silently invented: no campaign-approval workflow; consent reuses Contacts' existing `consent` field rather than a new model; upload results offer "use once"/"save to Contacts" with no invented retention duration (grepped for retention/expiry language — none present); no predefined campaign template library; live cancellation is correctly *not* offered (Cancel is scheduled-only, matching "execution-started restriction"); pause mechanics are deterministic/mock; no real pricing/tax math; click tracking gated by `clicksAvailable`; no "Not Responded" threshold invented; conversion attribution stays a flag-gated placeholder; Compare shows raw values with no invented normalization/index; recurring/trigger/API contracts stay deferred; branch/team visibility reuses the existing workspace-wide role/branch model rather than a new hierarchy.
+- **S. Technical validation** — PASS. `npx tsc -b` clean, `npm run build` clean (1968 modules, no errors), lint not configured project-wide (documented, not a Campaigns gap), representative verification via Vite dev-server module-transform checks (documented limitation: no headless-browser tool in this environment — see Validation section above), no shared-module regression (Banner/Modal changes are additive; full-app build succeeds), Figma capture manifest created (`docs/figma/campaigns-capture-manifest.md`).
+
+No FAIL items. No blocking issues found or introduced this batch.
 
 ## Shared/cross-module changes
-None yet.
+- `src/design-system/Banner.tsx` — see Batch 2 deliverables above (additive, backward-compatible `string → ReactNode` widening).
+- `src/design-system/Modal.tsx` — see Batch 3 deliverables above (additive `size` prop, default unchanged).
+- `src/mock-data/dashboard.ts` — `continueWorkItems['cw_campaign_draft'].to` now includes `draftId=cam_draft_festive_r2&step=audience` so Dashboard's Continue Work card resumes the actual draft fixture now that the builder (Batch 2) exists. Minimal, additive, does not change any other Dashboard behaviour.
+- No other existing-module files touched. `camp_festive_launch`, `camp_monsoon_restock`, `camp_new_arrivals` fixture ids intentionally match the ids Dashboard already links to (`mock-data/dashboard.ts` `dashboardCampaigns`, alerts, AI insight, activity feed) so those links resolve to real campaigns once Batch 1 routes exist.
+
+## Known follow-ups for later batches
+- Batch 7: verify/complete the reciprocal Contacts-side of the cross-module handoffs Campaigns has added from its own side only: "Add contacts from Contacts" (`/contacts?returnTo=…`), "Save audience as Contacts segment" and CAM-M07's "Create Result Segment" (both `/contacts/segments/new?returnTo=…` — `SegmentBuilderScreen` doesn't currently read/use `returnTo`/`source`/`campaignId`/`result`/`name`). All navigate correctly today (CLAUDE.md §8's "preserve context" is satisfied by the query contract), they just don't yet have a matching honouring implementation on the Contacts side — Contacts is a completed module and out of scope to modify further than necessary.
 
 ## Blockers / unresolved
-None recorded yet.
+None.
 
 ## Notes for next session
-Read this file first, verify repository state, and resume from first unchecked batch.
+Read this file first, verify repository state (`src/modules/campaigns/**`), and resume from Batch 8 (final source-coverage audit against `campaigns-manifest.ts` + `docs/figma/campaigns-capture-manifest.md` + mark COMPLETE). Batch 2 found `builder-state.ts`/`SetupStep.tsx`/`TemplateStep.tsx`/`senderWaba.ts`, and Batch 4 found `PersonalisationStep.tsx`/`data/personalisationSources.ts`, already present but uncommitted and unwired/broken (interrupted prior sessions) — always run `git status` / inspect `src/modules/campaigns/**` directly rather than trusting only this file, since uncommitted work (including half-finished, non-building work) can exist without a status-file entry. `npm run build` passes as of Batch 7.

@@ -4,7 +4,7 @@ import AiAssistancePage from '@/modules/ai-assistance/AiAssistancePage';
 import AutomationPage from '@/modules/automation/AutomationPage';
 import BillingPage from '@/modules/billing/BillingPage';
 import CallingPage from '@/modules/calling/CallingPage';
-import CampaignsPage from '@/modules/campaigns/CampaignsPage';
+import { CampaignsRoutes } from '@/modules/campaigns/CampaignsRoutes';
 import CatalogueOrdersPage from '@/modules/catalogue-orders/CatalogueOrdersPage';
 import { ContactsRoutes } from '@/modules/contacts/ContactsRoutes';
 import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettingsRoutes';
@@ -34,7 +34,7 @@ export function AppRoutes() {
         <Route path="inbox/*" element={<InboxPage />} />
         <Route path="calling/*" element={<CallingPage />} />
         <Route path="templates/*" element={<TemplatesRoutes />} />
-        <Route path="campaigns/*" element={<CampaignsPage />} />
+        <Route path="campaigns/*" element={<CampaignsRoutes />} />
         <Route path="automation/*" element={<AutomationPage />} />
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
         <Route path="team-access/*" element={<TeamAccessPage />} />

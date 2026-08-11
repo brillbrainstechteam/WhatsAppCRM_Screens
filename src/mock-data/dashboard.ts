@@ -563,7 +563,7 @@ export const continueWorkItems: ContinueWorkItem[] = [
     title: 'Festive Launch — Round 2',
     status: 'Draft',
     updatedAt: '2026-08-09T18:40:00+05:30',
-    to: '/campaigns/new?returnTo=%2Fdashboard',
+    to: '/campaigns/new?draftId=cam_draft_festive_r2&step=audience&returnTo=%2Fdashboard',
     ownerId: 'user_anita',
   },
   {

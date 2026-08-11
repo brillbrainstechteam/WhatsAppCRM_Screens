@@ -7,8 +7,8 @@ export type BannerTone = 'info' | 'warning' | 'danger';
 
 export interface BannerProps {
   tone?: BannerTone;
-  title: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
   actions?: ReactNode;
   onDismiss?: () => void;
 }
