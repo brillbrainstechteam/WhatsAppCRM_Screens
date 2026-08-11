@@ -10,10 +10,12 @@ export interface ModalProps {
   onClose: () => void;
   footer?: ReactNode;
   children: ReactNode;
+  /** `lg` widens the panel for content-heavy modals (e.g. a hosted wizard step). Defaults to the original fixed 460px. */
+  size?: 'md' | 'lg';
 }
 
 /** Centered modal base. ConfirmDialog builds on it for irreversible actions. */
-export function Modal({ open, title, onClose, footer, children }: ModalProps) {
+export function Modal({ open, title, onClose, footer, children, size = 'md' }: ModalProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -28,7 +30,7 @@ export function Modal({ open, title, onClose, footer, children }: ModalProps) {
   return (
     <div className="crm-modal" role="dialog" aria-modal="true" aria-label={title}>
       <button className="crm-modal__backdrop" aria-label="Close" onClick={onClose} />
-      <div className="crm-modal__panel">
+      <div className={`crm-modal__panel${size === 'lg' ? ' crm-modal__panel--lg' : ''}`}>
         <header className="crm-modal__header">
           <h2 className="crm-modal__title">{title}</h2>
           <IconButton label="Close" icon={<X />} onClick={onClose} />

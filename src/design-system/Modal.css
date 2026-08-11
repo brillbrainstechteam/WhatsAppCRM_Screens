@@ -28,6 +28,10 @@
   animation: crm-pop-in var(--crm-motion-base);
 }
 
+.crm-modal__panel--lg {
+  width: 760px;
+}
+
 .crm-modal__header {
   display: flex;
   align-items: center;
