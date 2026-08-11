@@ -100,7 +100,7 @@ export const navItems: NavItem[] = [
     path: '/automation',
     icon: Bot,
     group: 'grow',
-    implemented: false,
+    implemented: true,
     ownership:
       'Trigger-driven workflows, conditions, delays, data collection, actions, human handoff, testing and monitoring.',
   },

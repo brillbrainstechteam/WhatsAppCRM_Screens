@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components';
 import AiAssistancePage from '@/modules/ai-assistance/AiAssistancePage';
-import AutomationPage from '@/modules/automation/AutomationPage';
+import { AutomationRoutes } from '@/modules/automation/AutomationRoutes';
 import BillingPage from '@/modules/billing/BillingPage';
 import CallingPage from '@/modules/calling/CallingPage';
 import CampaignsPage from '@/modules/campaigns/CampaignsPage';
@@ -35,7 +35,7 @@ export function AppRoutes() {
         <Route path="calling/*" element={<CallingPage />} />
         <Route path="templates/*" element={<TemplatesRoutes />} />
         <Route path="campaigns/*" element={<CampaignsPage />} />
-        <Route path="automation/*" element={<AutomationPage />} />
+        <Route path="automation/*" element={<AutomationRoutes />} />
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
         <Route path="team-access/*" element={<TeamAccessPage />} />
         <Route path="ai-assistance/*" element={<AiAssistancePage />} />
