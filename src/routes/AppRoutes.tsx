@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components';
-import AiAssistancePage from '@/modules/ai-assistance/AiAssistancePage';
+import { AiAgentsRoutes } from '@/modules/ai-agents/AiAgentsRoutes';
 import { AutomationRoutes } from '@/modules/automation/AutomationRoutes';
 import BillingPage from '@/modules/billing/BillingPage';
 import CallingPage from '@/modules/calling/CallingPage';
@@ -23,34 +23,43 @@ import NotFoundPage from './NotFoundPage';
  * Global route table (05_ROUTE_AND_STATE_CONVENTIONS.md).
  *
  * Every module owns one top-level path. Sub-routes are added by the module's
- * own batch â€” nothing here should encode a screen that has not been specified.
+ * own batch — nothing here should encode a screen that has not been specified.
  */
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
+
         <Route path="dashboard/*" element={<DashboardPage />} />
         <Route path="contacts/*" element={<ContactsRoutes />} />
+
         <Route path="inbox/analytics" element={<InboxAnalyticsPage />} />
         <Route path="inbox/*" element={<InboxPage />} />
+
         <Route path="calling/*" element={<CallingPage />} />
         <Route path="templates/*" element={<TemplatesRoutes />} />
         <Route path="campaigns/*" element={<CampaignsRoutes />} />
         <Route path="automation/*" element={<AutomationRoutes />} />
+
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
+
         <Route path="team-access/*" element={<TeamAccessRoutes />} />
-        <Route path="ai-assistance/*" element={<AiAssistancePage />} />
+
+        <Route path="ai-agents/*" element={<AiAgentsRoutes />} />
+        <Route path="ai-assistance/*" element={<AiAgentsRoutes />} />
+
         <Route path="reports/*" element={<ReportsPage />} />
+
         {/* Contacts and Team & Access own their configuration sub-trees; the rest of Settings stays a placeholder. */}
         <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
         <Route path="settings/team/*" element={<RolesSettingsRoutes />} />
         <Route path="settings/routing/*" element={<RoutingSettingsRoutes />} />
         <Route path="settings/*" element={<SettingsPage />} />
+
         <Route path="billing/*" element={<BillingPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );
 }
-

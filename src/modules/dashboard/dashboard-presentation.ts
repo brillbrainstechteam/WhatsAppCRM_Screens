@@ -123,7 +123,7 @@ export const moduleLabel: Record<ModuleKey, string> = {
   automation: 'Automation',
   'catalogue-orders': 'Catalogue & Orders',
   'team-access': 'Team & Access',
-  'ai-assistance': 'AI Assistance',
+  'ai-assistance': 'AI Agents',
   reports: 'Reports',
   settings: 'Settings',
   billing: 'Billing',

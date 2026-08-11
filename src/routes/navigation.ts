@@ -116,13 +116,13 @@ export const navItems: NavItem[] = [
   },
   {
     key: 'ai-assistance',
-    label: 'AI Assistance',
-    path: '/ai-assistance',
+    label: 'AI Agents',
+    path: '/ai-agents',
     icon: Sparkles,
     group: 'grow',
-    implemented: false,
+    implemented: true,
     ownership:
-      'Summaries, suggestions, lead intelligence, knowledge-grounded assistance, AI agents and human approval/handover.',
+      'Configure AI agent role, knowledge, permissions and safety boundaries; test before activation; audit and control usage/cost.',
   },
   {
     key: 'team-access',
