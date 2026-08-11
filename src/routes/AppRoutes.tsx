@@ -11,8 +11,12 @@ import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettin
 import DashboardPage from '@/modules/dashboard/DashboardPage';
 import InboxPage from '@/modules/inbox/InboxPage';
 import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
+import { OnboardingRoutes } from '@/modules/onboarding/OnboardingRoutes';
+import { ProviderAdminRoutes } from '@/modules/provider-admin/ProviderAdminRoutes';
 import ReportsPage from '@/modules/reports/ReportsPage';
+import HistoryCentre from '@/modules/settings/history/HistoryCentre';
 import SettingsPage from '@/modules/settings/SettingsPage';
+import { WhatsAppSettingsRoutes } from '@/modules/settings/whatsapp/WhatsAppSettingsRoutes';
 import TeamAccessPage from '@/modules/team-access/TeamAccessPage';
 import { TemplatesRoutes } from '@/modules/templates/TemplatesRoutes';
 import NotFoundPage from './NotFoundPage';
@@ -26,6 +30,9 @@ import NotFoundPage from './NotFoundPage';
 export function AppRoutes() {
   return (
     <Routes>
+      {/* First-time setup and Provider Admin use their own dedicated shells (SKILL.md), not AppShell. */}
+      <Route path="setup/*" element={<OnboardingRoutes />} />
+      <Route path="provider/*" element={<ProviderAdminRoutes />} />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard/*" element={<DashboardPage />} />
@@ -40,8 +47,10 @@ export function AppRoutes() {
         <Route path="team-access/*" element={<TeamAccessPage />} />
         <Route path="ai-assistance/*" element={<AiAssistancePage />} />
         <Route path="reports/*" element={<ReportsPage />} />
-        {/* Contacts owns its configuration sub-tree; the rest of Settings stays a placeholder. */}
+        {/* Contacts and WhatsApp & Connections own their configuration sub-trees; the rest of Settings stays a placeholder. */}
         <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
+        <Route path="settings/whatsapp/*" element={<WhatsAppSettingsRoutes />} />
+        <Route path="settings/history" element={<HistoryCentre />} />
         <Route path="settings/*" element={<SettingsPage />} />
         <Route path="billing/*" element={<BillingPage />} />
         <Route path="*" element={<NotFoundPage />} />

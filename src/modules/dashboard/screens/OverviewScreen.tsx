@@ -94,11 +94,6 @@ export default function OverviewScreen() {
   const setupPercent = setupCompletionPercent(steps);
   const alerts = isHealthy ? [] : scopedAlerts(scope, overrides);
 
-<<<<<<< HEAD
-=======
-
-
->>>>>>> origin/inbox-build
   function handleRefresh() {
     setRefreshing(true);
     window.setTimeout(() => setRefreshing(false), 900);
