@@ -13,7 +13,9 @@ import InboxPage from '@/modules/inbox/InboxPage';
 import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
 import ReportsPage from '@/modules/reports/ReportsPage';
 import SettingsPage from '@/modules/settings/SettingsPage';
-import TeamAccessPage from '@/modules/team-access/TeamAccessPage';
+import { RolesSettingsRoutes } from '@/modules/team-access/settings/RolesSettingsRoutes';
+import { RoutingSettingsRoutes } from '@/modules/team-access/settings/RoutingSettingsRoutes';
+import { TeamAccessRoutes } from '@/modules/team-access/TeamAccessRoutes';
 import { TemplatesRoutes } from '@/modules/templates/TemplatesRoutes';
 import NotFoundPage from './NotFoundPage';
 
@@ -37,11 +39,13 @@ export function AppRoutes() {
         <Route path="campaigns/*" element={<CampaignsPage />} />
         <Route path="automation/*" element={<AutomationPage />} />
         <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
-        <Route path="team-access/*" element={<TeamAccessPage />} />
+        <Route path="team-access/*" element={<TeamAccessRoutes />} />
         <Route path="ai-assistance/*" element={<AiAssistancePage />} />
         <Route path="reports/*" element={<ReportsPage />} />
-        {/* Contacts owns its configuration sub-tree; the rest of Settings stays a placeholder. */}
+        {/* Contacts and Team & Access own their configuration sub-trees; the rest of Settings stays a placeholder. */}
         <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
+        <Route path="settings/team/*" element={<RolesSettingsRoutes />} />
+        <Route path="settings/routing/*" element={<RoutingSettingsRoutes />} />
         <Route path="settings/*" element={<SettingsPage />} />
         <Route path="billing/*" element={<BillingPage />} />
         <Route path="*" element={<NotFoundPage />} />
