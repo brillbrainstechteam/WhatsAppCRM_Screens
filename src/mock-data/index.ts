@@ -7,3 +7,4 @@ export * from './imports';
 export * from './activity';
 export * from './duplicates';
 export * from './dashboard';
+export * from './onboarding';

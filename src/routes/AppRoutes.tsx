@@ -11,8 +11,12 @@ import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettin
 import DashboardPage from '@/modules/dashboard/DashboardPage';
 import InboxPage from '@/modules/inbox/InboxPage';
 import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
+import { OnboardingRoutes } from '@/modules/onboarding/OnboardingRoutes';
+import { ProviderAdminRoutes } from '@/modules/provider-admin/ProviderAdminRoutes';
 import ReportsPage from '@/modules/reports/ReportsPage';
+import HistoryCentre from '@/modules/settings/history/HistoryCentre';
 import SettingsPage from '@/modules/settings/SettingsPage';
+import { WhatsAppSettingsRoutes } from '@/modules/settings/whatsapp/WhatsAppSettingsRoutes';
 import { RolesSettingsRoutes } from '@/modules/team-access/settings/RolesSettingsRoutes';
 import { RoutingSettingsRoutes } from '@/modules/team-access/settings/RoutingSettingsRoutes';
 import { TeamAccessRoutes } from '@/modules/team-access/TeamAccessRoutes';
@@ -28,6 +32,10 @@ import NotFoundPage from './NotFoundPage';
 export function AppRoutes() {
   return (
     <Routes>
+      {/* First-time setup and Provider Admin use dedicated shells, not AppShell. */}
+      <Route path="setup/*" element={<OnboardingRoutes />} />
+      <Route path="provider/*" element={<ProviderAdminRoutes />} />
+
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
 
@@ -51,10 +59,12 @@ export function AppRoutes() {
 
         <Route path="reports/*" element={<ReportsPage />} />
 
-        {/* Contacts and Team & Access own their configuration sub-trees; the rest of Settings stays a placeholder. */}
+        {/* Module-owned Settings subtrees must appear before the generic Settings route. */}
         <Route path="settings/contacts/*" element={<ContactSettingsRoutes />} />
         <Route path="settings/team/*" element={<RolesSettingsRoutes />} />
         <Route path="settings/routing/*" element={<RoutingSettingsRoutes />} />
+        <Route path="settings/whatsapp/*" element={<WhatsAppSettingsRoutes />} />
+        <Route path="settings/history" element={<HistoryCentre />} />
         <Route path="settings/*" element={<SettingsPage />} />
 
         <Route path="billing/*" element={<BillingPage />} />
