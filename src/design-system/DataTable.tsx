@@ -117,6 +117,18 @@ export function DataTable<Row>({
                   <td
                     key={column.key}
                     className={`crm-table__cell crm-table__cell--${column.align ?? 'left'}`}
+                    onClick={
+                      onRowClick
+                        ? (event) => {
+                            // A cell can render interactive controls (buttons/links/inputs) alongside
+                            // row-click navigation — without this, clicking those controls also fires
+                            // onRowClick and navigates away instead of performing the control's own action.
+                            if ((event.target as HTMLElement).closest('button, a, input, select, textarea, [role="button"]')) {
+                              event.stopPropagation();
+                            }
+                          }
+                        : undefined
+                    }
                   >
                     {column.render(row)}
                   </td>

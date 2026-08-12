@@ -97,3 +97,19 @@
   font-size: var(--crm-font-size-sm);
   margin: 0;
 }
+
+.crm-composer-fields__catalogue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--crm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crm-composer-fields__catalogue-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crm-space-2);
+}

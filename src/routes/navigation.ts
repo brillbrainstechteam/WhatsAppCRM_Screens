@@ -110,7 +110,7 @@ export const navItems: NavItem[] = [
     path: '/catalogue-orders',
     icon: ShoppingBag,
     group: 'grow',
-    implemented: false,
+    implemented: true,
     ownership:
       'Product catalogue, product sharing, cart/checkout, payment, order status, returns and commerce analytics.',
   },

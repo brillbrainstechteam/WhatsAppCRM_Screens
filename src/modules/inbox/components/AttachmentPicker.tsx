@@ -1,6 +1,10 @@
 import { useState, useRef } from 'react';
-import { ShoppingBag, Upload, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ShoppingBag, ExternalLink, Upload, X } from 'lucide-react';
 import { Drawer, Button, Tabs } from '@/design-system';
+import { useScopedHref } from '@/app/use-scoped-href';
+import { items as catalogueItems } from '@/modules/catalogue-orders/data';
+import { PriceDisplay } from '@/modules/catalogue-orders/components';
 
 interface AttachmentFile {
   name: string;
@@ -13,15 +17,13 @@ interface AttachmentPickerProps {
   open: boolean;
   onClose: () => void;
   onSend: (file: AttachmentFile) => void;
+  /** Scopes the "browse full picker" deep link (SKILL.md §3.8/§10 — reuse the one Catalogue Picker, never a local mock). */
+  contactId?: string | null;
+  conversationId?: string | null;
 }
 
-const MOCK_CATALOGUES = [
-  { id: 'prod_001', name: 'Summer Linen Kurta Set', sku: 'NR-KUR-LN-001', price: '₹2,499' },
-  { id: 'prod_002', name: 'Festive Silk Saree — Banarasi', sku: 'NR-SAR-SLK-022', price: '₹8,900' },
-  { id: 'prod_003', name: "Cotton Casual Shirt — Men's", sku: 'NR-SHR-CTN-045', price: '₹1,299' },
-  { id: 'prod_004', name: 'Denim Slim Fit Jeans', sku: 'NR-JNS-DEN-078', price: '₹1,899' },
-  { id: 'prod_005', name: 'Traditional Embroidered Dupatta', sku: 'NR-DUP-EMB-011', price: '₹749' },
-];
+/** Real, active, customer-visible items only — never a locally invented product list (SKILL.md §3.8). */
+const SHAREABLE_ITEMS = catalogueItems.filter((item) => item.status === 'active' && item.customerVisible);
 
 const TABS = [
   { id: 'image', label: 'Image' },
@@ -107,18 +109,36 @@ function UploadZone({
   );
 }
 
-function CatalogueTab({ onSend }: { onSend: (file: AttachmentFile) => void }) {
+function CatalogueTab({
+  onSend,
+  contactId,
+  conversationId,
+}: {
+  onSend: (file: AttachmentFile) => void;
+  contactId?: string | null;
+  conversationId?: string | null;
+}) {
   const [search, setSearch] = useState('');
-  const filtered = MOCK_CATALOGUES.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.sku.toLowerCase().includes(search.toLowerCase()),
+  const navigate = useNavigate();
+  const scopedHref = useScopedHref();
+  const filtered = SHAREABLE_ITEMS.filter((item) =>
+    item.title.toLowerCase().includes(search.toLowerCase()) ||
+    item.sku.toLowerCase().includes(search.toLowerCase()) ||
+    item.itemCode.toLowerCase().includes(search.toLowerCase()),
   );
+
+  function openFullPicker() {
+    const extra: Record<string, string> = { source: 'inbox', mode: 'multi' };
+    if (contactId) extra.contactId = contactId;
+    if (conversationId) extra.conversationId = conversationId;
+    navigate(scopedHref('/catalogue-orders/picker', extra));
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12 }}>
       <input
         type="text"
-        placeholder="Search products…"
+        placeholder="Search catalogue items…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         style={{
@@ -129,13 +149,13 @@ function CatalogueTab({ onSend }: { onSend: (file: AttachmentFile) => void }) {
       />
       {filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--crm-text-muted)', fontSize: 12 }}>
-          No products found.
+          No catalogue items found.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {filtered.map((prod) => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 280, overflowY: 'auto' }}>
+          {filtered.slice(0, 20).map((item) => (
             <div
-              key={prod.id}
+              key={item.id}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 padding: '10px 12px', border: '1px solid var(--crm-border)', borderRadius: 8,
@@ -147,14 +167,16 @@ function CatalogueTab({ onSend }: { onSend: (file: AttachmentFile) => void }) {
                   <ShoppingBag size={16} style={{ color: 'var(--crm-text-muted)' }} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--crm-text-primary)' }}>{prod.name}</div>
-                  <div style={{ fontSize: 11, color: 'var(--crm-text-muted)' }}>{prod.sku} · {prod.price}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--crm-text-primary)' }}>{item.title}</div>
+                  <div style={{ fontSize: 11, color: 'var(--crm-text-muted)' }}>
+                    {item.sku} · <PriceDisplay price={item.price} />
+                  </div>
                 </div>
               </div>
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => onSend({ name: prod.name, size: '', type: 'document' })}
+                onClick={() => onSend({ name: `Catalogue: ${item.title} — ${item.whatsappCaption}`, size: '', type: 'document' })}
               >
                 Share
               </Button>
@@ -162,14 +184,17 @@ function CatalogueTab({ onSend }: { onSend: (file: AttachmentFile) => void }) {
           ))}
         </div>
       )}
+      <Button variant="ghost" size="sm" iconLeft={<ExternalLink size={14} />} onClick={openFullPicker}>
+        Browse full Catalogue Picker (filters, hierarchy, multiple items)
+      </Button>
       <div style={{ fontSize: 11, color: 'var(--crm-text-muted)', marginTop: 4 }}>
-        Catalogue managed in Products. Shared as a WhatsApp catalogue message.
+        Catalogue managed in Catalogue &amp; Orders. Shared as a WhatsApp catalogue message.
       </div>
     </div>
   );
 }
 
-export function AttachmentPicker({ open, onClose, onSend }: AttachmentPickerProps) {
+export function AttachmentPicker({ open, onClose, onSend, contactId, conversationId }: AttachmentPickerProps) {
   const [activeTab, setActiveTab] = useState('image');
 
   function handleSend(f: AttachmentFile) {
@@ -205,7 +230,7 @@ export function AttachmentPicker({ open, onClose, onSend }: AttachmentPickerProp
           onFileSelected={handleSend}
         />
       )}
-      {activeTab === 'catalogue' && <CatalogueTab onSend={handleSend} />}
+      {activeTab === 'catalogue' && <CatalogueTab onSend={handleSend} contactId={contactId} conversationId={conversationId} />}
     </Drawer>
   );
 }

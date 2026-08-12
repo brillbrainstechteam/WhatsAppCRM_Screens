@@ -1,10 +1,12 @@
+import { useEffect } from 'react';
 import { Copy, ExternalLink, Plus, Trash2, X } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useScopedHref } from '@/app/use-scoped-href';
 import { Badge, Button, Checkbox, IconButton, Input, Select, Textarea, Toggle } from '@/design-system';
 import { branches, teams, users } from '@/mock-data';
 import { templates as approvedTemplates } from '@/modules/templates/data/mockTemplates';
 import { isActive } from '@/modules/templates/domain/types';
+import { findItem } from '@/modules/catalogue-orders/data';
 import {
   aiAgents,
   contactFieldOptions,
@@ -207,9 +209,27 @@ function SendMessageForm({
   const navigate = useNavigate();
   const scopedHref = useScopedHref();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const returnTo = `${location.pathname}${location.search}`;
   const openCatalogue = () =>
-    navigate(scopedHref('/catalogue-orders', { source: 'automation', automationId: flowId, returnTo }));
+    navigate(scopedHref('/catalogue-orders/picker', { source: 'automation', mode: 'single', automationId: flowId, returnTo }));
+
+  // Consumes the Catalogue Picker's return handoff (SKILL.md §10 Automation —
+  // "Use catalogue entity/event handoffs"). `returnTo` above round-trips back
+  // to this exact node's URL, so the picked item ID lands here once and is
+  // then stripped from the URL so it isn't reapplied on further edits.
+  useEffect(() => {
+    const pickedItemId = searchParams.get('itemIds')?.split(',')[0];
+    if (!pickedItemId) return;
+    const item = findItem(pickedItemId);
+    onChange({ ...config, productRef: { connected: true, productId: pickedItemId, productName: item?.title ?? pickedItemId } });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('itemIds');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   return (
     <div className="crm-aut-form">
