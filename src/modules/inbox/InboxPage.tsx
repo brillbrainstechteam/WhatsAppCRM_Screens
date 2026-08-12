@@ -14,8 +14,9 @@
  *   Filter params: ?f_statuses=open,pending&f_assignees=user_meera&f_labels=lbl_hot_lead
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { findItem } from '@/modules/catalogue-orders/data';
 import {
   PenSquare,
   SlidersHorizontal,
@@ -543,6 +544,46 @@ export default function InboxPage() {
     }, 800);
   }, [activeConvId, currentUser.id]);
 
+  // Consumes the Catalogue Picker → Share Composer handoff (SKILL.md §10
+  // Inbox — "consume selected item IDs"). Share Composer lands here with
+  // `sharedItemIds` once the customer/conversation and format are validated;
+  // this posts one outbound message representing the shared items, then
+  // strips the param so it isn't reapplied on further navigation.
+  useEffect(() => {
+    const sharedItemIds = searchParams.get('sharedItemIds');
+    if (!sharedItemIds || !activeConvId) return;
+    const ids = sharedItemIds.split(',').filter(Boolean);
+    const titles = ids.map((id) => findItem(id)?.title ?? id);
+    const now = new Date().toISOString();
+    const newMsg: InboxMessage = {
+      id: `local_catalogue_${Date.now()}`,
+      conversationId: activeConvId,
+      kind: 'document',
+      direction: 'outbound',
+      text: `[Catalogue share: ${titles.join(', ')}]`,
+      status: 'sending',
+      statusDetail: { sentAt: null, deliveredAt: null, readAt: null, failedAt: null, failureReason: null, failureCode: null },
+      sentById: currentUser.id,
+      isAutomated: false,
+      isNote: false,
+      mentionedUserIds: [],
+      replyToMessageId: null,
+      at: now,
+    };
+    setLocalMessages((prev) => {
+      const next = new Map(prev);
+      const existing = next.get(activeConvId) ?? [];
+      next.set(activeConvId, [...existing, newMsg]);
+      return next;
+    });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('sharedItemIds');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, activeConvId]);
+
   const handleReopen = useCallback(() => {
     if (!activeConvId) return;
     setConvStatuses((prev) => {
@@ -939,6 +980,8 @@ export default function InboxPage() {
         open={activeDrawer === 'attachments'}
         onClose={() => closeOverlay('drawer')}
         onSend={handleAttachmentSend}
+        contactId={activeConv?.contactId}
+        conversationId={activeConv?.id}
       />
 
       {/* Customer context drawer (tablet/mobile) */}

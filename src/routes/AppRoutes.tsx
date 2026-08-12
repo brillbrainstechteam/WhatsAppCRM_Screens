@@ -5,7 +5,7 @@ import { AutomationRoutes } from '@/modules/automation/AutomationRoutes';
 import BillingPage from '@/modules/billing/BillingPage';
 import CallingPage from '@/modules/calling/CallingPage';
 import { CampaignsRoutes } from '@/modules/campaigns/CampaignsRoutes';
-import CatalogueOrdersPage from '@/modules/catalogue-orders/CatalogueOrdersPage';
+import { CatalogueOrdersRoutes } from '@/modules/catalogue-orders/CatalogueOrdersRoutes';
 import { ContactsRoutes } from '@/modules/contacts/ContactsRoutes';
 import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettingsRoutes';
 import DashboardPage from '@/modules/dashboard/DashboardPage';
@@ -27,7 +27,7 @@ import NotFoundPage from './NotFoundPage';
  * Global route table (05_ROUTE_AND_STATE_CONVENTIONS.md).
  *
  * Every module owns one top-level path. Sub-routes are added by the module's
- * own batch — nothing here should encode a screen that has not been specified.
+ * own batch ï¿½ nothing here should encode a screen that has not been specified.
  */
 export function AppRoutes() {
   return (
@@ -50,7 +50,7 @@ export function AppRoutes() {
         <Route path="campaigns/*" element={<CampaignsRoutes />} />
         <Route path="automation/*" element={<AutomationRoutes />} />
 
-        <Route path="catalogue-orders/*" element={<CatalogueOrdersPage />} />
+        <Route path="catalogue-orders/*" element={<CatalogueOrdersRoutes />} />
 
         <Route path="team-access/*" element={<TeamAccessRoutes />} />
 

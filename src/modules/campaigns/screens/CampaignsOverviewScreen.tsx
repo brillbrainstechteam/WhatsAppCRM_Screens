@@ -5,6 +5,7 @@ import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
 import { useWorkspace } from '@/app/workspace-context';
 import {
+  Banner,
   Button,
   DataTable,
   EmptyState,
@@ -21,6 +22,7 @@ import {
 } from '@/design-system';
 import { findWhatsAppNumber, findUser } from '@/mock-data';
 import { findTemplate } from '@/modules/templates/data';
+import { findItem } from '@/modules/catalogue-orders/data';
 import { CampaignStatusBadge } from '../components';
 import { formatDate, typeLabel } from '../campaigns-labels';
 import { campaignsInScope, sortCampaigns, type CampaignView } from '../campaigns-selectors';
@@ -84,6 +86,19 @@ export default function CampaignsOverviewScreen() {
   const number = searchParams.get('number');
   const forcedState = searchParams.get('state');
   const flash = searchParams.get('flash');
+  // Catalogue & Orders "Send as Campaign" handoff (SKILL.md §10 Campaigns —
+  // "Accept catalogue selection/filter payload"). Campaign sends only go
+  // through approved WhatsApp templates, so this doesn't inject items into a
+  // draft directly — it points the user at a new campaign and names the
+  // items so they pick/create a catalogue-content template for them.
+  const catalogueItemIds = (searchParams.get('catalogueItemIds') ?? '').split(',').filter(Boolean);
+  const catalogueItems = catalogueItemIds.map((id) => findItem(id)).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const dismissCatalogueHandoff = () =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('catalogueItemIds');
+      return next;
+    });
   const dismissFlash = () =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -288,6 +303,22 @@ export default function CampaignsOverviewScreen() {
           />
         }
       />
+
+      {catalogueItems.length > 0 ? (
+        <Banner
+          tone="info"
+          title={`${catalogueItems.length} item${catalogueItems.length === 1 ? '' : 's'} selected from Catalogue & Orders`}
+          description={`${catalogueItems.map((i) => i.title).join(', ')} — start a campaign and choose (or create) a catalogue-content template to send them to a segment.`}
+          actions={
+            <>
+              <Button variant="primary" size="sm" onClick={() => navigate(scopedHref('/campaigns/new', { step: 'setup' }))}>
+                Start campaign
+              </Button>
+              <Button variant="ghost" size="sm" onClick={dismissCatalogueHandoff}>Dismiss</Button>
+            </>
+          }
+        />
+      ) : null}
 
       {forcedError ? (
         <ErrorState
