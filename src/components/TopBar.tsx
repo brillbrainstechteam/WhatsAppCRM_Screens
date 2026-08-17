@@ -1,4 +1,5 @@
 import { Bell, CircleHelp } from 'lucide-react';
+import { useAppSession } from '@/app/app-session';
 import { useWorkspace } from '@/app/workspace-context';
 import { Avatar, IconButton, SearchField, Select } from '@/design-system';
 import type { RoleKey } from '@/mock-data';
@@ -10,6 +11,11 @@ const roleOptions = [
   { value: 'agent', label: 'Agent' },
 ];
 
+const connectionOptions = [
+  { value: 'connected', label: 'Connected' },
+  { value: 'new', label: 'New (not connected)' },
+];
+
 /**
  * Global top bar: search affordance, notifications and the acting user.
  *
@@ -18,6 +24,7 @@ const roleOptions = [
  */
 export function TopBar() {
   const { currentUser, role, setScope } = useWorkspace();
+  const { connected, setConnected } = useAppSession();
 
   return (
     <header className="crm-topbar">
@@ -30,9 +37,16 @@ export function TopBar() {
       />
 
       <div className="crm-topbar__right">
-        {/* Prototype review control — always available so you can switch back to
-            any role. In production this is driven by real auth, not a dropdown. */}
+        {/* Prototype review controls — flip workspace state and acting role to
+            reach every screen state. In production these come from real auth. */}
         <div className="crm-topbar__review-control">
+          <Select
+            label="Workspace"
+            size="sm"
+            options={connectionOptions}
+            value={connected ? 'connected' : 'new'}
+            onChange={(event) => setConnected(event.target.value === 'connected')}
+          />
           <Select
             label="View as role"
             size="sm"

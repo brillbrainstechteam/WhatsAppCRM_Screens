@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useAppSession } from '@/app/app-session';
 import { PageHeader } from '@/components';
 import { Badge, Button, EmptyState } from '@/design-system';
 import {
@@ -75,6 +76,7 @@ function resolveRecord(numberParam: string | null): OnboardingNumberRecord | und
  */
 export default function Ready() {
   const navigate = useNavigate();
+  const { setConnected } = useAppSession();
   const [searchParams] = useSearchParams();
   const numberParam = searchParams.get('number');
   const stateOverrideKey = searchParams.get('state');
@@ -87,6 +89,12 @@ export default function Ready() {
   useEffect(() => {
     if (cardParam === 'rollout') rolloutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [cardParam]);
+
+  // Reaching the readiness screen means a number is connected — flip the
+  // workspace out of the first-run zero state so the Dashboard shows live data.
+  useEffect(() => {
+    if (record) setConnected(true);
+  }, [record, setConnected]);
 
   if (!record) {
     return (

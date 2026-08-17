@@ -19,6 +19,7 @@
 .crm-topbar__review-control {
   display: flex;
   align-items: center;
+  gap: var(--crm-space-2);
   padding-right: var(--crm-space-3);
   border-right: 1px solid var(--crm-border-subtle);
 }

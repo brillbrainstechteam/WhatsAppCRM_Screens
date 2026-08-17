@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAppSession } from '@/app/app-session';
 import { Button, Input } from '@/design-system';
 import { AuthShell } from './AuthShell';
 import './AuthForms.css';
@@ -10,11 +11,14 @@ import './AuthForms.css';
  */
 export default function LoginScreen() {
   const navigate = useNavigate();
+  const { setConnected } = useAppSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Returning user = an established, already-connected workspace.
+    setConnected(true);
     navigate('/dashboard');
   };
 

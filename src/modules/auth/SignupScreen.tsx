@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAppSession } from '@/app/app-session';
 import { Button, Checkbox, Input, Select } from '@/design-system';
 import { AuthShell } from './AuthShell';
 import './AuthForms.css';
@@ -21,6 +22,7 @@ const businessTypes = [
  */
 export default function SignupScreen() {
   const navigate = useNavigate();
+  const { setConnected, reset } = useAppSession();
   const [businessType, setBusinessType] = useState('proprietorship');
   const [agree, setAgree] = useState(false);
 
@@ -28,8 +30,11 @@ export default function SignupScreen() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    // New account has no connected number yet → land on the zero state.
-    navigate('/dashboard?connected=0');
+    // A brand-new account starts on a fresh trial with no connected number →
+    // land on the Dashboard zero state and go through onboarding to connect.
+    reset();
+    setConnected(false);
+    navigate('/dashboard');
   };
 
   return (
