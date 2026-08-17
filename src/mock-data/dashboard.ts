@@ -39,7 +39,7 @@ export const dashboardAlerts: DashboardAlert[] = [
     description:
       'Northline Sales — Mumbai has dropped to Low quality after a rise in blocks and reports this week.',
     count: 1,
-    affectedEntity: 'Northline Sales — Mumbai (+91 98200 30011)',
+    affectedEntity: 'Northline Sales — Mumbai',
     branchId: 'branch_mumbai',
     whatsappNumberId: 'wa_mumbai_sales',
     detectedAt: '2026-08-10T06:05:00+05:30',
@@ -59,7 +59,7 @@ export const dashboardAlerts: DashboardAlert[] = [
     title: 'WhatsApp number disconnected',
     description: 'Northline Service — Bengaluru lost its connection to Meta and is not sending or receiving messages.',
     count: 1,
-    affectedEntity: 'Northline Service — Bengaluru (+91 96860 40021)',
+    affectedEntity: 'Northline Service — Bengaluru',
     branchId: 'branch_bengaluru',
     whatsappNumberId: 'wa_bengaluru_service',
     detectedAt: '2026-08-10T04:40:00+05:30',
@@ -69,7 +69,7 @@ export const dashboardAlerts: DashboardAlert[] = [
     businessImpact: 'All Bengaluru Service conversations are unreachable on WhatsApp until reconnected.',
     recommendedAction: 'Reconnect the number from WhatsApp Accounts settings.',
     ctaLabel: 'Fix in Settings',
-    ctaTo: '/settings/whatsapp-accounts?whatsappNumberId=wa_bengaluru_service',
+    ctaTo: '/settings/whatsapp/numbers/wa_bengaluru_service',
   },
   {
     id: 'alert_unassigned_chats',
@@ -198,8 +198,8 @@ export const dashboardAlerts: DashboardAlert[] = [
 /* ------------------------------------------------------------------------- */
 
 export const setupSteps: SetupStep[] = [
-  { id: 'connect-number', label: 'Connect a WhatsApp number', status: 'complete', to: '/settings/whatsapp-accounts' },
-  { id: 'verify-business', label: 'Complete Meta business verification', status: 'complete', to: '/settings/whatsapp-accounts' },
+  { id: 'connect-number', label: 'Connect a WhatsApp number', status: 'complete', to: '/settings/whatsapp' },
+  { id: 'verify-business', label: 'Complete Meta business verification', status: 'complete', to: '/settings/whatsapp' },
   { id: 'business-profile', label: 'Set up your business profile', status: 'complete', to: '/settings' },
   {
     id: 'invite-team',

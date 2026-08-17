@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components';
 import { AiAgentsRoutes } from '@/modules/ai-agents/AiAgentsRoutes';
 import { AutomationRoutes } from '@/modules/automation/AutomationRoutes';
@@ -11,6 +11,9 @@ import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettin
 import DashboardPage from '@/modules/dashboard/DashboardPage';
 import InboxPage from '@/modules/inbox/InboxPage';
 import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
+import LoginScreen from '@/modules/auth/LoginScreen';
+import SignupScreen from '@/modules/auth/SignupScreen';
+import LandingPage from '@/modules/marketing/LandingPage';
 import { OnboardingRoutes } from '@/modules/onboarding/OnboardingRoutes';
 import { ProviderAdminRoutes } from '@/modules/provider-admin/ProviderAdminRoutes';
 import ReportsPage from '@/modules/reports/ReportsPage';
@@ -32,13 +35,16 @@ import NotFoundPage from './NotFoundPage';
 export function AppRoutes() {
   return (
     <Routes>
+      {/* Public, pre-auth screens — no AppShell chrome. */}
+      <Route index element={<LandingPage />} />
+      <Route path="login" element={<LoginScreen />} />
+      <Route path="signup" element={<SignupScreen />} />
+
       {/* First-time setup and Provider Admin use dedicated shells, not AppShell. */}
       <Route path="setup/*" element={<OnboardingRoutes />} />
       <Route path="provider/*" element={<ProviderAdminRoutes />} />
 
       <Route element={<AppShell />}>
-        <Route index element={<Navigate to="/dashboard" replace />} />
-
         <Route path="dashboard/*" element={<DashboardPage />} />
         <Route path="contacts/*" element={<ContactsRoutes />} />
 

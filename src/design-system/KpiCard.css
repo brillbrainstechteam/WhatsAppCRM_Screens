@@ -53,3 +53,52 @@
   font-size: var(--crm-font-size-xs);
   color: var(--crm-text-muted);
 }
+
+.crm-kpi--link {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--crm-motion-fast), box-shadow var(--crm-motion-fast);
+}
+
+.crm-kpi--link:hover {
+  border-color: var(--crm-brand-300, var(--crm-border-strong));
+  box-shadow: var(--crm-shadow-md);
+}
+
+.crm-kpi__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--crm-space-2);
+  flex-wrap: wrap;
+}
+
+.crm-kpi__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--crm-font-size-xs);
+  font-weight: var(--crm-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.crm-kpi__delta svg {
+  width: 13px;
+  height: 13px;
+}
+
+.crm-kpi__delta--good {
+  color: var(--crm-success-600);
+}
+
+.crm-kpi__delta--bad {
+  color: var(--crm-danger-600);
+}
+
+.crm-kpi__delta--flat {
+  color: var(--crm-text-muted);
+}
+
+.crm-kpi__delta-label {
+  color: var(--crm-text-muted);
+  font-weight: var(--crm-weight-regular);
+}

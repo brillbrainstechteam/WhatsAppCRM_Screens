@@ -2,85 +2,70 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { useScreenState } from '@/app/use-screen-state';
+import { useConnectionStatus } from '@/app/use-connection-status';
 import { useAlertStatus } from '../alert-status-context';
 import { ALL_SCOPE, useWorkspace } from '@/app/workspace-context';
-import { Banner, Button, LoadingSkeleton } from '@/design-system';
+import DashboardZeroState from './DashboardZeroState';
+import { Banner, Button, EmptyState, ErrorState, LoadingSkeleton } from '@/design-system';
 import {
   DASHBOARD_REFERENCE_NOW,
-  aiInsights,
-  businessSnapshot,
-  commerceSnapshot,
-  inboxSnapshot,
+  dateRangeLabels,
   setupCompletionPercent,
   setupSteps,
   setupStepsAllComplete,
-  trendSeries,
-  usageWarnings,
+  type DateRange,
   type WhatsAppNumber,
 } from '@/mock-data';
 import {
-  AgentSnapshotWidget,
-  AiSummaryWidget,
-  ActivityContinueWorkSection,
-  AttentionSection,
-  AutomationHealthWidget,
-  BusinessSnapshotSection,
-  CampaignSummaryWidget,
-  CustomiseDashboardPanel,
+  BranchPerformanceTable,
   DashboardHeaderControls,
-  InboxSnapshotWidget,
-  OrdersPaymentsWidget,
-  SalesCallingWidget,
-  SetupChecklistWidget,
+  DashboardKpiRow,
+  NumberHealthTable,
+  PriorityAlerts,
+  SetupChecklistBar,
   TeamWorkloadWidget,
-  TrendsSection,
-  UsageWarningBanner,
-  WelcomeBar,
-  WhatsAppHealthWidget,
+  TodaysWorkPanel,
+  WhatsAppHealthIndicator,
 } from '../components';
-import { useDashboardWidgetPrefs, type WidgetVisibility } from '../dashboard-preferences';
 import {
-  contactsOwnedBy,
-  highValueCustomers,
-  personalWorkload,
-  pipelineByStage,
-  scopedActivity,
-  scopedAlerts,
-  scopedAutomations,
-  scopedCampaigns,
-  scopedContinueWork,
+  branchPerformanceRows,
+  dashboardKpis,
+  numberHealthRows,
+  openAlertCount,
+  personalKpis,
+  priorityAlerts,
+  scopedBranchIds,
   scopedTeamWorkload,
-  stalledQualifiedLeads,
+  todaysWork,
   type DashboardScope,
 } from '../dashboard-selectors';
 import { widgetPolicyFor } from '../role-widget-policy';
 import '../Dashboard.css';
 
 /**
- * DASH-S01 — Dashboard Overview. Priority first (Attention), business summary
- * second, operational-domain widgets third, trends/insights fourth, secondary
- * information last (DASHBOARD_GENERATION_SPEC.md §7). `?state=` reproduces
- * loading / setup-incomplete (default) / healthy / partial-error without a
- * separate page per state.
+ * DASH-S01 — Dashboard Overview, redesigned for SME clarity. Answers three
+ * questions in order: what needs attention, how the business is performing, and
+ * which branch/number needs action. Role presets (owner / manager / executive)
+ * decide which sections render. `?state=` reproduces loading / empty / error /
+ * healthy without a page per state; `?dateRange=` changes every figure.
  */
 export default function OverviewScreen() {
-  const { role, branchId, whatsappNumberId, whatsappNumber, currentUser, availableWhatsAppNumbers } =
+  const { role, branchId, whatsappNumberId, whatsappNumber, currentUser, availableBranches, availableWhatsAppNumbers } =
     useWorkspace();
   const { state } = useScreenState();
+  const { connected } = useConnectionStatus();
   const { overrides } = useAlertStatus();
   const [searchParams, setSearchParams] = useSearchParams();
   const [refreshing, setRefreshing] = useState(false);
-  const { visibility, save, reset } = useDashboardWidgetPrefs(role);
 
   const policy = widgetPolicyFor(role);
-  const isCustomising = searchParams.get('mode') === 'customise' && policy.customise;
 
-  const exitCustomise = () =>
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete('mode');
-      return next;
-    });
+  // Logged in but no WhatsApp number connected yet → first-run zero state.
+  if (!connected) {
+    return <DashboardZeroState firstName={currentUser.name.split(' ')[0]} />;
+  }
+  const range = (searchParams.get('dateRange') as DateRange) ?? '7d';
+
   const scope: DashboardScope = {
     branchId: branchId === ALL_SCOPE ? null : branchId,
     whatsappNumberId: whatsappNumberId === ALL_SCOPE ? null : whatsappNumberId,
@@ -89,207 +74,199 @@ export default function OverviewScreen() {
   const isHealthy = state === 'healthy';
   const isPartialError = state === 'partial-error';
   const isLoading = state === 'loading';
+  const isError = state === 'error';
+  const isEmpty = state === 'empty';
 
-  const steps = isHealthy ? setupStepsAllComplete() : setupSteps;
-  const setupPercent = setupCompletionPercent(steps);
-  const alerts = isHealthy ? [] : scopedAlerts(scope, overrides);
+  const branchIds = scopedBranchIds(availableBranches.map((b) => b.id), scope);
+  const rangeLabel = dateRangeLabels[range];
+  const scopeLabel = [
+    branchId === ALL_SCOPE ? 'All branches' : availableBranches.find((b) => b.id === branchId)?.name,
+    rangeLabel,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
-
+  const healthNumbers = whatsappNumber ? [whatsappNumber] : availableWhatsAppNumbers;
+  const showHealthIndicator = policy.whatsappHealth && healthNumbers.length > 0;
 
   function handleRefresh() {
     setRefreshing(true);
-    window.setTimeout(() => setRefreshing(false), 900);
+    window.setTimeout(() => setRefreshing(false), 800);
   }
+
+  function retry() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('state');
+      return next;
+    });
+  }
+
+  const header = (
+    <PageHeader
+      title="Dashboard"
+      actions={
+        <DashboardHeaderControls
+          lastUpdatedIso={DASHBOARD_REFERENCE_NOW}
+          nowIso={DASHBOARD_REFERENCE_NOW}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+          canCustomise={policy.customise}
+          canExport={policy.export}
+        />
+      }
+    />
+  );
 
   if (isLoading) {
     return (
       <div className="crm-dashboard-overview">
-        <PageHeader title="Dashboard" />
-        <LoadingSkeleton height={90} />
-        <LoadingSkeleton height={160} />
-        <LoadingSkeleton height={220} />
-        <LoadingSkeleton height={160} />
+        {header}
+        <LoadingSkeleton height={72} />
+        <LoadingSkeleton height={110} />
+        <LoadingSkeleton height={200} />
       </div>
     );
   }
 
+  if (isError) {
+    return (
+      <div className="crm-dashboard-overview">
+        {header}
+        <ErrorState
+          title="We couldn’t load your dashboard"
+          description="This is usually temporary. Refresh to try again."
+          actions={<Button variant="primary" onClick={retry}>Retry</Button>}
+        />
+      </div>
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <div className="crm-dashboard-overview">
+        {header}
+        <EmptyState
+          title="Nothing to show for this filter"
+          description="No activity in the selected branch, number or date range. Try widening the filters."
+          actions={<Button variant="secondary" onClick={retry}>Reset filters</Button>}
+        />
+      </div>
+    );
+  }
+
+  const steps = isHealthy ? setupStepsAllComplete() : setupSteps;
+  const setupPercent = setupCompletionPercent(steps);
+  const alerts = isHealthy
+    ? []
+    : role === 'agent'
+      ? priorityAlerts(scope, overrides).filter((a) => a.category === 'inbox')
+      : priorityAlerts(scope, overrides);
+  const totalOpen = isHealthy ? 0 : openAlertCount(scope, overrides);
+
+  const kpis =
+    role === 'agent' ? personalKpis(currentUser.id, range) : dashboardKpis(branchIds, range);
+
   return (
     <div className="crm-dashboard-overview">
-      <PageHeader
-        title="Dashboard"
-        actions={
-          <DashboardHeaderControls
-            lastUpdatedIso={DASHBOARD_REFERENCE_NOW}
-            nowIso={DASHBOARD_REFERENCE_NOW}
-            onRefresh={handleRefresh}
-            refreshing={refreshing}
-            canCustomise={policy.customise}
-            canExport={policy.export}
-          />
-        }
-      />
+      {header}
 
       {isPartialError ? (
         <Banner
           tone="danger"
-          title="Some Dashboard data could not be loaded"
-          description="Campaign and trend figures failed to refresh. The rest of the Dashboard is showing current data."
-          actions={
-            <Button variant="secondary" size="sm" onClick={handleRefresh}>
-              Retry
-            </Button>
-          }
+          title="Some dashboard data could not be loaded"
+          description="Branch and number figures are current; a few widgets may be stale."
+          actions={<Button variant="secondary" size="sm" onClick={handleRefresh}>Retry</Button>}
         />
       ) : null}
 
-      <WelcomeBar firstName={currentUser.name.split(' ')[0]} />
+      {policy.setupChecklist ? <SetupChecklistBar steps={steps} percent={setupPercent} /> : null}
 
-      {isCustomising ? (
-        <CustomiseDashboardPanel
-          visibility={visibility}
-          allowedKeys={allowedCustomiseKeys(policy, setupPercent)}
-          onSave={(next) => {
-            save(next);
-            exitCustomise();
-          }}
-          onCancel={exitCustomise}
-          onReset={reset}
-        />
+      {showHealthIndicator ? (
+        <WhatsAppHealthIndicator numbers={healthNumbers} forceHealthy={isHealthy} />
       ) : null}
+
+      <DashboardKpiRow kpis={kpis} comparisonLabel="" />
 
       <section aria-label="Needs attention" className="crm-dash-section">
         <h2 className="crm-dash-section-title">Needs attention</h2>
-        <AttentionSection alerts={role === 'agent' ? alerts.filter((a) => a.category === 'inbox') : alerts} />
+        <PriorityAlerts alerts={alerts} totalOpen={totalOpen} viewAllTo="/dashboard/alerts" />
       </section>
 
       {role === 'agent' ? (
-        <AgentOverview scope={scope} userId={currentUser.id} />
+        <AgentSections range={range} scopeLabel={scopeLabel} branchIds={branchIds} />
       ) : (
-        <OwnerManagerOverview
+        <OwnerManagerSections
           scope={scope}
-          policy={policy}
-          steps={steps}
-          setupPercent={setupPercent}
+          range={range}
+          scopeLabel={scopeLabel}
+          branchIds={branchIds}
+          numbers={healthNumbers}
+          showTeam={policy.team}
+          canReassign={policy.reassignWork}
           isPartialError={isPartialError}
-          isHealthy={isHealthy}
-          visibility={visibility}
-          numbers={whatsappNumber ? [whatsappNumber] : availableWhatsAppNumbers}
         />
       )}
     </div>
   );
 }
 
-function allowedCustomiseKeys(
-  policy: ReturnType<typeof widgetPolicyFor>,
-  setupPercent: number,
-): Set<string> {
-  const keys = new Set<string>();
-  if (policy.setupChecklist && setupPercent < 100) keys.add('setup');
-  if (policy.businessSnapshot !== 'hidden') keys.add('businessSnapshot');
-  if (policy.whatsappHealth) keys.add('whatsappHealth');
-  keys.add('salesCalling');
-  if (policy.ordersPayments !== 'hidden' || policy.team) keys.add('ordersTeam');
-  if (policy.automation) keys.add('automation');
-  if (policy.trends) keys.add('trends');
-  if (policy.aiSummary) keys.add('aiSummary');
-  keys.add('activity');
-  return keys;
-}
-
-function AgentOverview({ scope, userId }: { scope: DashboardScope; userId: string }) {
-  const own = personalWorkload(userId);
-  const assignedLeads = contactsOwnedBy(userId, scope).length;
-
-  return (
-    <>
-      <AgentSnapshotWidget
-        pendingReplies={own?.openCount ?? 0}
-        overdueFollowups={own?.overdueCount ?? 0}
-        assignedLeads={assignedLeads}
-      />
-      <ActivityContinueWorkSection activity={scopedActivity(userId)} continueWork={scopedContinueWork(userId)} />
-    </>
-  );
-}
-
-function OwnerManagerOverview({
+function OwnerManagerSections({
   scope,
-  policy,
-  steps,
-  setupPercent,
-  isPartialError,
-  isHealthy,
-  visibility,
+  range,
+  scopeLabel,
+  branchIds,
   numbers,
+  showTeam,
+  canReassign,
+  isPartialError,
 }: {
   scope: DashboardScope;
-  policy: ReturnType<typeof widgetPolicyFor>;
-  steps: ReturnType<typeof setupStepsAllComplete>;
-  setupPercent: number;
-  isPartialError: boolean;
-  isHealthy: boolean;
-  visibility: WidgetVisibility;
+  range: DateRange;
+  scopeLabel: string;
+  branchIds: string[];
   numbers: WhatsAppNumber[];
+  showTeam: boolean;
+  canReassign: boolean;
+  isPartialError: boolean;
 }) {
-  const pipeline = pipelineByStage(scope);
-  const stalledCount = stalledQualifiedLeads(scope).length;
-  const highValueCount = highValueCustomers(scope).length;
-  const campaigns = scopedCampaigns(scope);
+  const branchRows = branchPerformanceRows(branchIds, range);
+  const work = todaysWork(branchIds, range);
+  const numberRows = numberHealthRows(numbers, scope, range);
   const teamRows = scopedTeamWorkload(scope);
-  const automations = scopedAutomations(scope);
 
   return (
     <>
-      {policy.setupChecklist && setupPercent < 100 && visibility.setup ? (
-        <SetupChecklistWidget steps={steps} percent={setupPercent} />
-      ) : null}
+      <div className="crm-dash-split">
+        <BranchPerformanceTable
+          rows={branchRows}
+          contextLabel={scopeLabel}
+          state={isPartialError ? 'error' : undefined}
+        />
+        <TodaysWorkPanel work={work} contextLabel={scopeLabel} />
+      </div>
 
-      {policy.businessSnapshot !== 'hidden' && visibility.businessSnapshot ? (
-        <BusinessSnapshotSection snapshot={businessSnapshot} level={policy.businessSnapshot} periodLabel="Last 7 days" />
-      ) : null}
+      <NumberHealthTable rows={numberRows} contextLabel={scopeLabel} />
 
-      {policy.trends && visibility.trends ? (
-        <TrendsSection series={trendSeries} forceState={isPartialError ? 'error' : undefined} />
-      ) : null}
-
-      {policy.whatsappHealth && visibility.whatsappHealth ? (
-        <div className="crm-dash-two-col">
-          <WhatsAppHealthWidget numbers={numbers} forceHealthy={isHealthy} forcePartial={isPartialError} />
-          <InboxSnapshotWidget snapshot={inboxSnapshot} />
-        </div>
-      ) : null}
-
-      {visibility.salesCalling ? (
-        <div className="crm-dash-two-col">
-          <SalesCallingWidget pipeline={pipeline} stalledCount={stalledCount} highValueCount={highValueCount} />
-          {policy.campaigns ? (
-            <CampaignSummaryWidget campaigns={campaigns} forceState={isPartialError ? 'error' : undefined} />
-          ) : null}
-        </div>
-      ) : null}
-
-      {(policy.ordersPayments !== 'hidden' || policy.team) && visibility.ordersTeam ? (
-        <div className="crm-dash-two-col">
-          {policy.ordersPayments !== 'hidden' ? (
-            <OrdersPaymentsWidget snapshot={commerceSnapshot} level={policy.ordersPayments} />
-          ) : null}
-          {policy.team ? <TeamWorkloadWidget rows={teamRows} canReassign={policy.reassignWork} /> : null}
-        </div>
-      ) : null}
-
-      {policy.automation && visibility.automation ? (
-        <AutomationHealthWidget rows={automations} forceState={isPartialError ? 'disconnected' : undefined} />
-      ) : null}
-
-      {policy.aiSummary && visibility.aiSummary ? <AiSummaryWidget insights={aiInsights} /> : null}
-
-      {visibility.activity ? (
-        <ActivityContinueWorkSection activity={scopedActivity()} continueWork={scopedContinueWork()} />
-      ) : null}
-
-      {policy.usageWarning ? <UsageWarningBanner warnings={usageWarnings} /> : null}
+      {showTeam ? <TeamWorkloadWidget rows={teamRows} canReassign={canReassign} /> : null}
     </>
   );
 }
 
+function AgentSections({
+  range,
+  scopeLabel,
+  branchIds,
+}: {
+  range: DateRange;
+  scopeLabel: string;
+  branchIds: string[];
+}) {
+  const work = todaysWork(branchIds, range);
+  return (
+    <div className="crm-dash-split">
+      <TodaysWorkPanel work={work} contextLabel={scopeLabel} scope="personal" />
+      <div />
+    </div>
+  );
+}

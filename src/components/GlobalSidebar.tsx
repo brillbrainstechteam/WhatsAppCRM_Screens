@@ -1,4 +1,6 @@
+import { Lock } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useConnectionStatus } from '@/app/use-connection-status';
 import { useWorkspace } from '@/app/workspace-context';
 import { navGroups, navItems } from '@/routes/navigation';
 import { WorkspaceIdentity } from './WorkspaceIdentity';
@@ -10,6 +12,7 @@ import './GlobalSidebar.css';
  */
 export function GlobalSidebar() {
   const { visibleModules } = useWorkspace();
+  const { connected } = useConnectionStatus();
   const location = useLocation();
 
   // Scope selections travel with navigation so cross-module context survives.
@@ -38,21 +41,25 @@ export function GlobalSidebar() {
               <ul>
                 {items.map((item) => {
                   const Icon = item.icon;
+                  const locked = !connected && Boolean(item.requiresConnection);
                   return (
                     <li key={item.key}>
                       <NavLink
                         to={`${item.path}${suffix}`}
                         className={({ isActive }) =>
-                          isActive ? 'crm-sidebar__link crm-sidebar__link--active' : 'crm-sidebar__link'
+                          [
+                            'crm-sidebar__link',
+                            isActive ? 'crm-sidebar__link--active' : '',
+                            locked ? 'crm-sidebar__link--locked' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')
                         }
+                        title={locked ? 'Connect a WhatsApp number to use this' : undefined}
                       >
                         <Icon className="crm-sidebar__icon" aria-hidden="true" />
                         <span className="crm-sidebar__label">{item.label}</span>
-                        {!item.implemented ? (
-                          <span className="crm-sidebar__pending" title="Not built yet">
-                            •
-                          </span>
-                        ) : null}
+                        {locked ? <Lock className="crm-sidebar__lock" aria-label="Locked until connected" /> : null}
                       </NavLink>
                     </li>
                   );
@@ -62,10 +69,6 @@ export function GlobalSidebar() {
           );
         })}
       </div>
-
-      <p className="crm-sidebar__footnote">
-        <span aria-hidden="true">•</span> module not built yet
-      </p>
 
       <div className="crm-sidebar__endorsement">
         <span className="crm-sidebar__endorsement-label">An initiative by</span>

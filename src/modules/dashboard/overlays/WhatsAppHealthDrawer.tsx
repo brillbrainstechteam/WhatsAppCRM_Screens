@@ -55,7 +55,7 @@ export function WhatsAppHealthDrawer() {
       open={open}
       onClose={close}
       title={number.displayName}
-      subtitle={number.displayNumber}
+      subtitle={`${number.brand} · ${number.department}`}
       footer={
         <>
           <Button variant="secondary" onClick={close}>
@@ -69,7 +69,7 @@ export function WhatsAppHealthDrawer() {
           </Button>
           <Button
             variant="primary"
-            onClick={() => navigate(scopedHref('/settings/whatsapp-accounts', { whatsappNumberId: number.id }))}
+            onClick={() => navigate(scopedHref(`/settings/whatsapp/numbers/${number.id}`))}
           >
             {number.connectionStatus === 'disconnected' ? 'Reconnect' : 'Open in Settings'}
           </Button>

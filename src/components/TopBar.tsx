@@ -30,6 +30,8 @@ export function TopBar() {
       />
 
       <div className="crm-topbar__right">
+        {/* Prototype review control — always available so you can switch back to
+            any role. In production this is driven by real auth, not a dropdown. */}
         <div className="crm-topbar__review-control">
           <Select
             label="View as role"

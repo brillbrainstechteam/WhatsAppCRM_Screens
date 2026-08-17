@@ -125,8 +125,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Branch performance (wider) + Today's work (narrower) share one row. */
+.crm-dash-split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--crm-space-4);
+  align-items: start;
+}
+
 @media (max-width: 1100px) {
   .crm-dash-two-col {
+    grid-template-columns: 1fr;
+  }
+  .crm-dash-split {
     grid-template-columns: 1fr;
   }
 }

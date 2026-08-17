@@ -63,7 +63,7 @@ export function WhatsAppHealthWidget({ numbers, forceHealthy = false, forceParti
               >
                 <span className="crm-wa-health__identity">
                   <span className="crm-wa-health__name">{number.displayName}</span>
-                  <span className="crm-wa-health__number">{number.displayNumber}</span>
+                  <span className="crm-wa-health__number">{number.department}</span>
                 </span>
                 <span className="crm-wa-health__status">
                   <StatusBadge tone={connectionTone[connectionStatus]}>{connectionLabel[connectionStatus]}</StatusBadge>

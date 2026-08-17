@@ -41,15 +41,7 @@ export function NumberComparisonDrawer() {
     {
       key: 'identity',
       header: 'Number',
-      render: (number) => (
-        <span>
-          <strong>{number.displayName}</strong>
-          <br />
-          <span style={{ color: 'var(--crm-text-muted)', fontSize: 'var(--crm-font-size-xs)' }}>
-            {number.displayNumber}
-          </span>
-        </span>
-      ),
+      render: (number) => <strong>{number.displayName}</strong>,
     },
     { key: 'brand', header: 'Brand / department', render: (n) => `${n.brand} · ${n.department}` },
     {

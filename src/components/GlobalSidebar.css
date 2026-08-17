@@ -66,6 +66,17 @@
   white-space: nowrap;
 }
 
+.crm-sidebar__link--locked {
+  opacity: 0.55;
+}
+
+.crm-sidebar__lock {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--crm-on-dark-muted);
+}
+
 .crm-sidebar__pending {
   color: var(--crm-on-dark-muted);
   font-size: var(--crm-font-size-lg);
