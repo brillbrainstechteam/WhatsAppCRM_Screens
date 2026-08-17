@@ -25,6 +25,7 @@ import {
   MessageSquareDashed,
   BarChart2,
   Settings,
+  CheckSquare,
 } from 'lucide-react';
 import {
   IconButton,
@@ -169,6 +170,9 @@ export default function InboxPage() {
   // Message selected for forward
   const [forwardMessage, setForwardMessage] = useState<InboxMessage | null>(null);
 
+  // "More" queue dropdown (low-frequency queues live here — spec §3/§4)
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+
   // ---- URL state parsing --------------------------------------------------
   const forceState = searchParams.get('state');
   const view = (searchParams.get('view') ?? defaultViewForRole(role)) as QuickViewKey;
@@ -235,6 +239,9 @@ export default function InboxPage() {
   }
 
   const viewCounts = quickViewCounts(allConversations, currentUser.id, role);
+  const primaryViews = viewCounts.filter((v) => v.group === 'primary');
+  const moreViews = viewCounts.filter((v) => v.group === 'more');
+  const activeViewIsMore = moreViews.some((v) => v.key === view);
   const activeConv = activeConvId ? findConversation(activeConvId) : null;
 
   // Effective values with local overrides applied
@@ -355,6 +362,34 @@ export default function InboxPage() {
       }
       next.set('selected', ids.join(','));
       if (!next.has('mode')) next.set('mode', 'bulk');
+      return next;
+    });
+  }
+
+  function enterBulkMode() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'bulk');
+      if (!next.has('selected')) next.set('selected', '');
+      return next;
+    });
+  }
+
+  function exitBulkMode() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('mode');
+      next.delete('selected');
+      return next;
+    });
+  }
+
+  /** Spec §28/§29 — select every conversation matching the active filters. */
+  function selectAllMatching() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('mode', 'bulk');
+      next.set('selected', conversations.map((c) => c.id).join(','));
       return next;
     });
   }
@@ -711,24 +746,53 @@ export default function InboxPage() {
             )}
           </div>
 
-          {/* Quick views */}
-          {!isSearchMode && (
-            <div className="crm-inbox-quick-views">
-              {viewCounts.map(({ key, label, count }) => (
+          {/* Queue bar — compact primary queues + More (spec §3/§4) */}
+          {!isSearchMode && !isBulkMode && (
+            <div className="crm-inbox-queues">
+              {primaryViews.map(({ key, label, count }) => (
                 <button
                   key={key}
-                  className={`crm-inbox-quick-view${view === key ? ' crm-inbox-quick-view--active' : ''}`}
+                  className={`crm-inbox-queue${view === key ? ' crm-inbox-queue--active' : ''}`}
                   onClick={() => setView(key)}
                 >
-                  <span className="crm-inbox-quick-view__label">{label}</span>
-                  {count > 0 && <span className="crm-inbox-quick-view__count">{count}</span>}
+                  <span className="crm-inbox-queue__label">{label}</span>
+                  {count > 0 && <span className="crm-inbox-queue__count">{count}</span>}
                 </button>
               ))}
+              {moreViews.length > 0 && (
+                <div className="crm-inbox-more">
+                  <button
+                    className={`crm-inbox-queue crm-inbox-queue--more${activeViewIsMore ? ' crm-inbox-queue--active' : ''}`}
+                    onClick={() => setMoreMenuOpen((v) => !v)}
+                    aria-expanded={moreMenuOpen}
+                  >
+                    <span className="crm-inbox-queue__label">More</span>
+                  </button>
+                  {moreMenuOpen && (
+                    <>
+                      <button className="crm-inbox-more__backdrop" aria-label="Close" onClick={() => setMoreMenuOpen(false)} />
+                      <div className="crm-inbox-more__menu" role="menu">
+                        {moreViews.map(({ key, label, count }) => (
+                          <button
+                            key={key}
+                            role="menuitem"
+                            className={`crm-inbox-more__item${view === key ? ' crm-inbox-more__item--active' : ''}`}
+                            onClick={() => { setView(key); setMoreMenuOpen(false); }}
+                          >
+                            <span>{label}</span>
+                            {count > 0 && <span className="crm-inbox-more__count">{count}</span>}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          {/* Sort / filter toolbar */}
-          {!isSearchMode && (
+          {/* Normal toolbar — Conversations · Filter · Sort · Search · Select (spec §7/§27) */}
+          {!isSearchMode && !isBulkMode && (
             <div className="crm-inbox-list-toolbar">
               <span className="crm-inbox-list-toolbar__count">
                 {isLoading ? '…' : `${conversations.length} conversation${conversations.length !== 1 ? 's' : ''}`}
@@ -746,6 +810,16 @@ export default function InboxPage() {
                 icon={<SlidersHorizontal size={14} />}
                 onClick={() => openOverlay('drawer', 'filters')}
               />
+              <IconButton
+                label="Search conversations"
+                icon={<Search size={14} />}
+                onClick={() => openSearchMode('contacts')}
+              />
+              {policy.canBulkAction && conversations.length > 0 && (
+                <button className="crm-inbox-select-btn" onClick={enterBulkMode}>
+                  <CheckSquare size={14} /> Select
+                </button>
+              )}
             </div>
           )}
 
@@ -758,26 +832,42 @@ export default function InboxPage() {
             />
           )}
 
-          {/* Bulk selection toolbar */}
-          {isBulkMode && selectedIds.length > 0 && (
-            <BulkToolbar
-              selectedCount={selectedIds.length}
-              policy={policy}
-              onClearSelection={() => setSearchParams((prev) => {
-                const next = new URLSearchParams(prev);
-                next.delete('mode');
-                next.delete('selected');
-                return next;
-              })}
-              onBulkAssign={() => openOverlay('popover', 'assign')}
-              onBulkResolve={() => {
-                selectedIds.forEach((id) => setConvStatuses((prev) => new Map(prev).set(id, 'resolved')));
-                setSearchParams((prev) => { const n = new URLSearchParams(prev); n.delete('mode'); n.delete('selected'); return n; });
-              }}
-              onBulkLabels={() => openOverlay('popover', 'labels')}
-              onBulkFollowUp={() => openOverlay('popover', 'status')}
-              onBulkSpam={() => openOverlay('modal', 'spam')}
-            />
+          {/* Bulk selection bar (spec §28–§30) — appears only in bulk mode */}
+          {isBulkMode && (
+            <div className="crm-inbox-bulk-bar">
+              <div className="crm-inbox-bulk-bar__top">
+                <span className="crm-inbox-bulk-bar__count">
+                  {selectedIds.length} selected
+                </span>
+                {conversations.length > 0 && selectedIds.length < conversations.length ? (
+                  <button className="crm-inbox-bulk-bar__selectall" onClick={selectAllMatching}>
+                    Select all {conversations.length} matching
+                  </button>
+                ) : conversations.length > 0 && selectedIds.length === conversations.length ? (
+                  <span className="crm-inbox-bulk-bar__allmatched">
+                    All {conversations.length} matching conversations selected
+                  </span>
+                ) : null}
+                <button className="crm-inbox-bulk-bar__cancel" onClick={exitBulkMode}>
+                  Cancel
+                </button>
+              </div>
+              {selectedIds.length > 0 && (
+                <BulkToolbar
+                  selectedCount={selectedIds.length}
+                  policy={policy}
+                  onClearSelection={exitBulkMode}
+                  onBulkAssign={() => openOverlay('popover', 'assign')}
+                  onBulkResolve={() => {
+                    selectedIds.forEach((id) => setConvStatuses((prev) => new Map(prev).set(id, 'resolved')));
+                    exitBulkMode();
+                  }}
+                  onBulkLabels={() => openOverlay('popover', 'labels')}
+                  onBulkFollowUp={() => openOverlay('popover', 'status')}
+                  onBulkSpam={() => openOverlay('modal', 'spam')}
+                />
+              )}
+            </div>
           )}
 
           {/* Conversation list */}

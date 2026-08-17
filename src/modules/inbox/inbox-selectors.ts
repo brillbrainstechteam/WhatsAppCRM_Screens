@@ -30,6 +30,8 @@ export function applyQuickView(
       return conversations.filter(
         (c) => !c.isSpam && (c.sla.status === 'breached' || c.responseWindow.status === 'expired'),
       );
+    case 'sla-breached':
+      return conversations.filter((c) => !c.isSpam && c.sla.status === 'breached');
     case 'resolved':
       return conversations.filter((c) => !c.isSpam && c.status === 'resolved');
     case 'spam':
@@ -164,6 +166,8 @@ export interface QuickViewCount {
   key: QuickViewKey;
   label: string;
   count: number;
+  /** Primary queues sit in the compact bar; `more` queues live under "More". */
+  group: 'primary' | 'more';
 }
 
 export function quickViewCounts(
@@ -171,19 +175,23 @@ export function quickViewCounts(
   userId: string,
   role: RoleKey,
 ): QuickViewCount[] {
-  const base: Array<{ key: QuickViewKey; label: string }> = [
-    { key: 'mine', label: 'Mine' },
-    { key: 'unassigned', label: 'Unassigned' },
-    { key: 'needs-reply', label: 'Needs Reply' },
-    { key: 'pending', label: 'Pending' },
-    { key: 'overdue', label: 'Overdue' },
-    { key: 'resolved', label: 'Resolved' },
-    ...(role !== 'agent' ? [{ key: 'spam' as QuickViewKey, label: 'Spam' }] : []),
+  // Spec §3/§4: primary queues stay compact; low-frequency queues move to More.
+  const base: Array<{ key: QuickViewKey; label: string; group: 'primary' | 'more' }> = [
+    { key: 'all', label: 'All Chats', group: 'primary' },
+    { key: 'mine', label: 'Mine', group: 'primary' },
+    { key: 'unassigned', label: 'Unassigned', group: 'primary' },
+    { key: 'needs-reply', label: 'Needs Reply', group: 'primary' },
+    { key: 'pending', label: 'Pending', group: 'primary' },
+    { key: 'overdue', label: 'Overdue', group: 'more' },
+    { key: 'sla-breached', label: 'SLA Breached', group: 'more' },
+    { key: 'resolved', label: 'Resolved', group: 'more' },
+    ...(role !== 'agent' ? [{ key: 'spam' as QuickViewKey, label: 'Spam', group: 'more' as const }] : []),
   ];
 
-  return base.map(({ key, label }) => ({
+  return base.map(({ key, label, group }) => ({
     key,
     label,
+    group,
     count: applyQuickView(scopedConversations, key, userId).length,
   }));
 }

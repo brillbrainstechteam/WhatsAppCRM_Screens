@@ -176,6 +176,179 @@
   color: var(--crm-text-muted);
 }
 
+/* ---- Compact queue bar (spec §3/§4) ------------------------------------- */
+.crm-inbox-queues {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--crm-space-2) var(--crm-space-3);
+  border-bottom: 1px solid var(--crm-border-subtle);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.crm-inbox-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--crm-space-1);
+  padding: var(--crm-space-1) var(--crm-space-2);
+  border: none;
+  border-radius: var(--crm-radius-md);
+  background: transparent;
+  color: var(--crm-text-secondary);
+  font-size: var(--crm-font-size-sm);
+  font-weight: var(--crm-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.crm-inbox-queue:hover {
+  background: var(--crm-surface-band);
+  color: var(--crm-text-primary);
+}
+
+.crm-inbox-queue--active {
+  background: var(--crm-green-tint);
+  color: var(--crm-green-dark);
+}
+
+.crm-inbox-queue__count {
+  padding: 0 6px;
+  border-radius: var(--crm-radius-pill);
+  background: var(--crm-surface-band);
+  font-size: var(--crm-font-size-xs);
+  font-weight: var(--crm-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.crm-inbox-queue--active .crm-inbox-queue__count {
+  background: var(--crm-green-border);
+  color: var(--crm-green-dark);
+}
+
+.crm-inbox-more {
+  position: relative;
+  margin-left: auto;
+}
+
+.crm-inbox-more__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--crm-z-popover, 200);
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.crm-inbox-more__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: calc(var(--crm-z-popover, 200) + 1);
+  min-width: 190px;
+  padding: var(--crm-space-1);
+  border: 1px solid var(--crm-border-strong);
+  border-radius: var(--crm-radius-md);
+  background: var(--crm-card);
+  box-shadow: var(--crm-shadow-lg);
+}
+
+.crm-inbox-more__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crm-space-3);
+  width: 100%;
+  padding: var(--crm-space-2) var(--crm-space-3);
+  border: none;
+  border-radius: var(--crm-radius-sm);
+  background: transparent;
+  color: var(--crm-text-primary);
+  font-size: var(--crm-font-size-md);
+  cursor: pointer;
+}
+.crm-inbox-more__item:hover {
+  background: var(--crm-surface-band);
+}
+.crm-inbox-more__item--active {
+  color: var(--crm-green-dark);
+  font-weight: var(--crm-weight-semibold);
+}
+.crm-inbox-more__count {
+  font-size: var(--crm-font-size-xs);
+  color: var(--crm-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Select (bulk entry) button ---------------------------------------- */
+.crm-inbox-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--crm-space-1);
+  padding: var(--crm-space-1) var(--crm-space-2);
+  border: 1px solid var(--crm-border-strong);
+  border-radius: var(--crm-radius-md);
+  background: var(--crm-card);
+  color: var(--crm-text-secondary);
+  font-size: var(--crm-font-size-sm);
+  font-weight: var(--crm-weight-medium);
+  cursor: pointer;
+}
+.crm-inbox-select-btn:hover {
+  background: var(--crm-surface-band);
+  color: var(--crm-text-primary);
+}
+
+/* ---- Bulk selection bar (spec §28–§30) --------------------------------- */
+.crm-inbox-bulk-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--crm-z-sticky, 100);
+  border-bottom: 1px solid var(--crm-border-subtle);
+  background: var(--crm-green-tint);
+  flex-shrink: 0;
+}
+
+.crm-inbox-bulk-bar__top {
+  display: flex;
+  align-items: center;
+  gap: var(--crm-space-3);
+  padding: var(--crm-space-2) var(--crm-space-3);
+}
+
+.crm-inbox-bulk-bar__count {
+  font-weight: var(--crm-weight-semibold);
+  color: var(--crm-green-dark);
+}
+
+.crm-inbox-bulk-bar__selectall {
+  border: none;
+  background: transparent;
+  color: var(--crm-text-brand);
+  font-size: var(--crm-font-size-sm);
+  font-weight: var(--crm-weight-medium);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.crm-inbox-bulk-bar__allmatched {
+  font-size: var(--crm-font-size-sm);
+  color: var(--crm-green-dark);
+}
+
+.crm-inbox-bulk-bar__cancel {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--crm-text-secondary);
+  font-size: var(--crm-font-size-sm);
+  font-weight: var(--crm-weight-medium);
+  cursor: pointer;
+}
+.crm-inbox-bulk-bar__cancel:hover {
+  color: var(--crm-text-primary);
+}
+
 /* Search mode bar */
 .crm-inbox-search-bar {
   display: flex;

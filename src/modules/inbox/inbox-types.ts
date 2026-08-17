@@ -13,6 +13,7 @@ export type QuickViewKey =
   | 'needs-reply'
   | 'pending'
   | 'overdue'
+  | 'sla-breached'
   | 'resolved'
   | 'spam';
 
