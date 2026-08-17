@@ -21,6 +21,7 @@ import {
   DashboardHeaderControls,
   DashboardKpiRow,
   NumberHealthTable,
+  PlanCreditsStrip,
   PriorityAlerts,
   SetupChecklistBar,
   TeamWorkloadWidget,
@@ -181,6 +182,9 @@ export default function OverviewScreen() {
       ) : null}
 
       {policy.setupChecklist ? <SetupChecklistBar steps={steps} percent={setupPercent} /> : null}
+
+      {/* Plan & credits — billing-relevant roles only. */}
+      {role !== 'agent' ? <PlanCreditsStrip /> : null}
 
       {showHealthIndicator ? (
         <WhatsAppHealthIndicator numbers={healthNumbers} forceHealthy={isHealthy} />

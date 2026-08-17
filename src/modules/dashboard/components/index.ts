@@ -23,3 +23,4 @@ export { BranchPerformanceTable } from './BranchPerformanceTable';
 export { TodaysWorkPanel } from './TodaysWorkPanel';
 export { NumberHealthTable } from './NumberHealthTable';
 export { SetupChecklistBar } from './SetupChecklistBar';
+export { PlanCreditsStrip } from './PlanCreditsStrip';

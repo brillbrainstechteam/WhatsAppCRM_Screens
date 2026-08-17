@@ -11,14 +11,17 @@ import './AuthForms.css';
  */
 export default function LoginScreen() {
   const navigate = useNavigate();
-  const { setConnected } = useAppSession();
+  const { reset, setConnected, setPlan, addWallet } = useAppSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Returning user = an established, already-connected workspace.
+    // Returning user = an established, connected, paying workspace.
+    reset();
     setConnected(true);
+    setPlan('growth');
+    addWallet(1240);
     navigate('/dashboard');
   };
 
