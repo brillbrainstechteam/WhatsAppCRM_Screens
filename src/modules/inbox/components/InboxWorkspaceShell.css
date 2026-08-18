@@ -172,7 +172,13 @@
 
 .crm-inbox-list-toolbar__count {
   flex: 1;
-  font-size: var(--crm-font-size-xs);
+  font-size: var(--crm-font-size-sm);
+  font-weight: var(--crm-weight-semibold);
+  color: var(--crm-text-title);
+}
+
+.crm-inbox-list-toolbar__num {
+  font-weight: var(--crm-weight-medium);
   color: var(--crm-text-muted);
 }
 
@@ -180,18 +186,20 @@
 .crm-inbox-queues {
   display: flex;
   align-items: center;
-  gap: 2px;
+  flex-wrap: wrap;
+  column-gap: 2px;
+  row-gap: 2px;
   padding: var(--crm-space-2) var(--crm-space-3);
   border-bottom: 1px solid var(--crm-border-subtle);
-  overflow-x: auto;
   flex-shrink: 0;
+  position: relative;
 }
 
 .crm-inbox-queue {
   display: inline-flex;
   align-items: center;
-  gap: var(--crm-space-1);
-  padding: var(--crm-space-1) var(--crm-space-2);
+  gap: 4px;
+  padding: var(--crm-space-1) 6px;
   border: none;
   border-radius: var(--crm-radius-md);
   background: transparent;
@@ -213,10 +221,10 @@
 }
 
 .crm-inbox-queue__count {
-  padding: 0 6px;
+  padding: 0 5px;
   border-radius: var(--crm-radius-pill);
   background: var(--crm-surface-band);
-  font-size: var(--crm-font-size-xs);
+  font-size: 10px;
   font-weight: var(--crm-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -228,7 +236,6 @@
 
 .crm-inbox-more {
   position: relative;
-  margin-left: auto;
 }
 
 .crm-inbox-more__backdrop {

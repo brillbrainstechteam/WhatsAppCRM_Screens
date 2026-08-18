@@ -26,6 +26,7 @@ import {
   BarChart2,
   Settings,
   CheckSquare,
+  Maximize2,
 } from 'lucide-react';
 import {
   IconButton,
@@ -134,13 +135,23 @@ function filtersToParams(f: InboxFilterState, prev: URLSearchParams): URLSearchP
 
 // ---- InboxPage ------------------------------------------------------------
 
-export default function InboxPage() {
+export default function InboxPage({ standalone = false }: { standalone?: boolean } = {}) {
   const { role, currentUser, branchId, whatsappNumberId } = useWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
   const scopedHref = useScopedHref();
   const navigate = useNavigate();
 
   const policy = inboxPolicyFor(role);
+
+  /** Pop the inbox out into a focused, chrome-free window (carries current scope + view). */
+  function openInNewWindow() {
+    const qs = searchParams.toString();
+    window.open(
+      `/inbox-window${qs ? `?${qs}` : ''}`,
+      'talktrack-inbox',
+      'popup,width=1440,height=900',
+    );
+  }
 
   // ---- Local prototype state -----------------------------------------------
 
@@ -724,6 +735,13 @@ export default function InboxPage() {
                 <span className="crm-inbox-sidebar__title">Inbox</span>
                 <div className="crm-inbox-sidebar__actions">
                   <IconButton label="Search" icon={<Search size={16} />} onClick={() => openSearchMode('contacts')} />
+                  {!standalone && (
+                    <IconButton
+                      label="Open inbox in new window"
+                      icon={<Maximize2 size={16} />}
+                      onClick={openInNewWindow}
+                    />
+                  )}
                   {policy.canViewAnalytics && (
                     <IconButton
                       label="Analytics"
@@ -795,7 +813,10 @@ export default function InboxPage() {
           {!isSearchMode && !isBulkMode && (
             <div className="crm-inbox-list-toolbar">
               <span className="crm-inbox-list-toolbar__count">
-                {isLoading ? '…' : `${conversations.length} conversation${conversations.length !== 1 ? 's' : ''}`}
+                Conversations
+                {!isLoading && conversations.length > 0 && (
+                  <span className="crm-inbox-list-toolbar__num"> {conversations.length}</span>
+                )}
               </span>
               <Select
                 label="Sort"
@@ -971,6 +992,11 @@ export default function InboxPage() {
             />
             <MessageHistory
               messages={activeMessages}
+              inboundName={
+                (activeConv.contactId
+                  ? contacts.find((ct) => ct.id === activeConv.contactId)?.name
+                  : undefined) ?? activeConv.rawMobile ?? undefined
+              }
               focusMessageId={focusMessageId ?? undefined}
               isLoading={forceState === 'loading'}
               onShowStatus={(id) =>

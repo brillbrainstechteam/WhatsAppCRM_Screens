@@ -5,6 +5,8 @@ import { MessageBubble, DaySeparator } from './MessageBubble';
 
 interface MessageHistoryProps {
   messages: InboxMessage[];
+  /** Customer display name — used for inbound avatar initials. */
+  inboundName?: string;
   isLoading?: boolean;
   focusMessageId?: string;
   onShowStatus: (messageId: string) => void;
@@ -26,6 +28,7 @@ function formatDateLabel(iso: string): string {
 
 export function MessageHistory({
   messages,
+  inboundName,
   isLoading,
   focusMessageId,
   onShowStatus,
@@ -103,6 +106,7 @@ export function MessageHistory({
           >
             <MessageBubble
               message={item.message}
+              inboundName={inboundName}
               onShowStatus={onShowStatus}
               onShowFailure={onShowFailure}
               onRetry={onRetry}

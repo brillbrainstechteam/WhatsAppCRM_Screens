@@ -11,6 +11,8 @@ function nameInitials(name: string): string {
 
 interface MessageBubbleProps {
   message: InboxMessage;
+  /** Customer display name — used for the inbound avatar initials. */
+  inboundName?: string;
   onShowStatus?: (messageId: string) => void;
   onShowFailure?: (messageId: string) => void;
   onRetry?: (messageId: string) => void;
@@ -64,7 +66,7 @@ function MessageStatus({ status, onClick }: { status: InboxMessage['status']; on
   return null;
 }
 
-export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry, onReply, onForward }: MessageBubbleProps) {
+export function MessageBubble({ message: m, inboundName, onShowStatus, onShowFailure, onRetry, onReply, onForward }: MessageBubbleProps) {
   const [hovered, setHovered] = useState(false);
   // System / event messages
   if (m.kind === 'system') {
@@ -176,7 +178,11 @@ export function MessageBubble({ message: m, onShowStatus, onShowFailure, onRetry
     >
       {!isOutbound && (
         <div className="crm-msg-bubble__avatar">
-          <Avatar initials="CU" name="Customer" size="sm" />
+          <Avatar
+            initials={inboundName ? nameInitials(inboundName) : 'CU'}
+            name={inboundName ?? 'Customer'}
+            size="sm"
+          />
         </div>
       )}
       {isOutbound && sender && (

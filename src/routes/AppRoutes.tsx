@@ -10,6 +10,7 @@ import { ContactsRoutes } from '@/modules/contacts/ContactsRoutes';
 import { ContactSettingsRoutes } from '@/modules/contacts/settings/ContactSettingsRoutes';
 import DashboardPage from '@/modules/dashboard/DashboardPage';
 import InboxPage from '@/modules/inbox/InboxPage';
+import InboxWindowScreen from '@/modules/inbox/InboxWindowScreen';
 import InboxAnalyticsPage from '@/modules/inbox/InboxAnalyticsPage';
 import LoginScreen from '@/modules/auth/LoginScreen';
 import SignupScreen from '@/modules/auth/SignupScreen';
@@ -39,6 +40,9 @@ export function AppRoutes() {
       <Route index element={<LandingPage />} />
       <Route path="login" element={<LoginScreen />} />
       <Route path="signup" element={<SignupScreen />} />
+
+      {/* Standalone, chrome-free pop-out Inbox window (opened via "Open in new window"). */}
+      <Route path="inbox-window" element={<InboxWindowScreen />} />
 
       {/* First-time setup and Provider Admin use dedicated shells, not AppShell. */}
       <Route path="setup/*" element={<OnboardingRoutes />} />

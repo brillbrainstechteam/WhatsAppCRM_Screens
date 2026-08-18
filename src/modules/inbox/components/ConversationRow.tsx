@@ -66,8 +66,6 @@ export function ConversationRow({
   return (
     <div className={rowClasses} onClick={handleClick} role="button" tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && handleClick()}>
-      {hasUnread && !isBulkMode && <span className="crm-conv-row__unread-dot" />}
-
       {isBulkMode && (
         <div className="crm-conv-row__checkbox">
           <Checkbox
@@ -166,6 +164,10 @@ export function ConversationRow({
           )}
         </div>
       </div>
+
+      {hasUnread && !isBulkMode && (
+        <span className="crm-conv-row__unread-count">{c.unreadCount}</span>
+      )}
     </div>
   );
 }

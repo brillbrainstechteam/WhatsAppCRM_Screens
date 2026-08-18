@@ -113,16 +113,28 @@
   color: var(--crm-danger);
 }
 
-/* Unread dot */
-.crm-conv-row__unread-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--crm-green);
-  flex-shrink: 0;
+/* Unread count badge — pinned to the right edge, vertically centred */
+.crm-conv-row__unread-count {
   position: absolute;
-  top: 14px;
-  left: 6px;
+  right: var(--crm-space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--crm-radius-pill);
+  background: var(--crm-green);
+  color: var(--crm-on-dark, #fff);
+  font-size: 11px;
+  font-weight: var(--crm-weight-semibold);
+  line-height: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Reserve room so wrapping chips never run under the count badge */
+.crm-conv-row--unread .crm-conv-row__body {
+  padding-right: 22px;
 }
 
 /* Bot badge on avatar */
