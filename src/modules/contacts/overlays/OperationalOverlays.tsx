@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Info, Tag as TagIcon, TriangleAlert } from 'lucide-react';
+import { Info, MapPin, Tag as TagIcon, TriangleAlert } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useScopedHref } from '@/app/use-scoped-href';
 import {
+  Badge,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -12,9 +13,12 @@ import {
   Textarea,
   Toast,
 } from '@/design-system';
-import { findContact, findSegment, users } from '@/mock-data';
+import { findContact, findSegment, findUser, users } from '@/mock-data';
 import { ConsentBadge, StageBadge } from '../components';
 import { consentOptions, distinctSources } from '../contact-selectors';
+import { useZones } from '../zones/zone-store';
+import { assignZone, summarizeAssignments } from '../zones/zone-assignment';
+import { setContactZones, type ContactZoneAssignment } from '../zones/contact-zone-store';
 import './OperationalOverlays.css';
 
 /**
@@ -42,7 +46,7 @@ export function OperationalOverlays() {
   const closeAll = () =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      for (const key of ['drawer', 'modal', 'action', 'segmentId', 'flash']) next.delete(key);
+      for (const key of ['drawer', 'modal', 'action', 'segmentId', 'selectedIds', 'flash']) next.delete(key);
       // `contactId`/`count` describe the page context — leave them.
       return next;
     });
@@ -50,7 +54,7 @@ export function OperationalOverlays() {
   const apply = (message: string) =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      for (const key of ['drawer', 'modal', 'action', 'segmentId']) next.delete(key);
+      for (const key of ['drawer', 'modal', 'action', 'segmentId', 'selectedIds']) next.delete(key);
       next.set('flash', message);
       return next;
     });
@@ -67,6 +71,14 @@ export function OperationalOverlays() {
       {drawer === 'advanced-filter' ? <AdvancedFilterDrawer onClose={closeAll} /> : null}
       {drawer === 'assign' ? (
         <AssignDrawer targetLabel={targetLabel} affected={affected} contactOwnerId={contact?.ownerId} onClose={closeAll} onApply={apply} />
+      ) : null}
+      {drawer === 'assign-zone' ? (
+        <AssignZoneDrawer
+          selectedIds={searchParams.get('selectedIds')}
+          contactId={contactId}
+          onClose={closeAll}
+          onApply={apply}
+        />
       ) : null}
       {drawer === 'tags' ? (
         <TagsDrawer targetLabel={targetLabel} onClose={closeAll} onApply={apply} />
@@ -215,6 +227,184 @@ function AssignDrawer({
           {affected > 1 ? `${affected} contacts will be reassigned. ` : ''}
           Reassignment changes who can see and act on {affected > 1 ? 'these contacts' : 'this contact'}.
         </span>
+      </div>
+    </Drawer>
+  );
+}
+
+/* ---- Bulk Zone Assignment (§5/§6) -------------------------------------- */
+function AssignZoneDrawer({
+  selectedIds,
+  contactId,
+  onClose,
+  onApply,
+}: {
+  selectedIds: string | null;
+  contactId: string | null;
+  onClose: () => void;
+  onApply: (message: string) => void;
+}) {
+  const zones = useZones();
+  const activeZones = zones.filter((z) => z.active);
+  const [mode, setMode] = useState<'auto' | 'manual'>('auto');
+  const [zoneId, setZoneId] = useState(activeZones[0]?.id ?? '');
+
+  // Resolve the selected contacts (bulk) or a single contact.
+  const ids = selectedIds
+    ? selectedIds.split(',').filter(Boolean)
+    : contactId
+      ? [contactId]
+      : [];
+  const contacts = ids.map((id) => findContact(id)).filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const n = contacts.length;
+
+  const autoSummary = summarizeAssignments(contacts.map((c) => ({ city: c.city })));
+  const chosenZone = activeZones.find((z) => z.id === zoneId);
+  const manualOwnerId = chosenZone ? chosenZone.primaryOwnerId ?? chosenZone.memberUserIds[0] ?? null : null;
+  const manualOwner = manualOwnerId ? findUser(manualOwnerId) : undefined;
+
+  const exceptionTotal =
+    autoSummary.exceptions.locationRequired +
+    autoSummary.exceptions.unmappedZone +
+    autoSummary.exceptions.ownerNotAssigned;
+
+  const canApply = mode === 'auto' ? autoSummary.assigned > 0 : Boolean(chosenZone && manualOwnerId);
+
+  const handleApply = () => {
+    const entries: Array<[string, ContactZoneAssignment]> = [];
+    if (mode === 'auto') {
+      for (const c of contacts) {
+        const r = assignZone({ city: c.city });
+        if (r.status === 'assigned' && r.zoneId && r.zoneName) {
+          entries.push([c.id, { zoneId: r.zoneId, zoneName: r.zoneName, ownerId: r.ownerId, mode: 'auto' }]);
+        }
+      }
+    } else if (chosenZone) {
+      for (const c of contacts) {
+        entries.push([
+          c.id,
+          { zoneId: chosenZone.id, zoneName: chosenZone.name, ownerId: manualOwnerId, mode: 'manual' },
+        ]);
+      }
+    }
+    setContactZones(entries);
+    onApply(
+      mode === 'auto'
+        ? `Routed ${entries.length} of ${n} contacts to zones by location`
+        : `Assigned ${entries.length} contacts to ${chosenZone?.name}`,
+    );
+  };
+
+  return (
+    <Drawer
+      open
+      title="Assign zone"
+      subtitle={`Divide ${n} contact${n !== 1 ? 's' : ''} among team members by geography. Zone mapping is optional.`}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" iconLeft={<MapPin />} disabled={!canApply} onClick={handleApply}>
+            Assign zone &amp; owner
+          </Button>
+        </>
+      }
+    >
+      <div className="crm-ov-segment">
+        {(['auto', 'manual'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={mode === m ? 'crm-ov-segment__btn crm-ov-segment__btn--active' : 'crm-ov-segment__btn'}
+            onClick={() => setMode(m)}
+          >
+            {m === 'auto' ? 'Auto by location' : 'Set one zone'}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'auto' ? (
+        <>
+          <p className="crm-ov-muted">
+            Each contact is routed by City → State → Zone → Owner. City rules take priority over state rules.
+          </p>
+          <div className="crm-zone-split">
+            <span className="crm-ov-summary__label">Division by zone</span>
+            {autoSummary.byZone.length === 0 ? (
+              <p className="crm-ov-muted">No contacts could be matched to a zone.</p>
+            ) : (
+              autoSummary.byZone.map((z) => (
+                <div key={z.zoneId} className="crm-zone-split__row">
+                  <span>{z.zoneName}</span>
+                  <strong>{z.count}</strong>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="crm-zone-split">
+            <span className="crm-ov-summary__label">By team member</span>
+            {autoSummary.byOwner.map((o) => (
+              <div key={o.ownerId} className="crm-zone-split__row">
+                <span>{findUser(o.ownerId)?.name ?? o.ownerId}</span>
+                <strong>{o.count}</strong>
+              </div>
+            ))}
+          </div>
+          {exceptionTotal > 0 ? (
+            <div className="crm-ov-banner crm-ov-banner--warn">
+              <TriangleAlert aria-hidden="true" />
+              <span>
+                {exceptionTotal} contact{exceptionTotal !== 1 ? 's' : ''} can’t be routed automatically
+                {autoSummary.exceptions.locationRequired > 0 ? ` · ${autoSummary.exceptions.locationRequired} need a city/state` : ''}
+                {autoSummary.exceptions.unmappedZone > 0 ? ` · ${autoSummary.exceptions.unmappedZone} unmapped` : ''}
+                {autoSummary.exceptions.ownerNotAssigned > 0 ? ` · ${autoSummary.exceptions.ownerNotAssigned} zone has no owner` : ''}
+                . They’ll be left for review.
+              </span>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <div className="crm-ov-form">
+            <Select
+              label="Zone"
+              options={activeZones.map((z) => ({ value: z.id, label: z.name }))}
+              value={zoneId}
+              onChange={(e) => setZoneId(e.target.value)}
+            />
+          </div>
+          <div className="crm-zone-split">
+            <div className="crm-zone-split__row">
+              <span>Contacts</span>
+              <strong>{n}</strong>
+            </div>
+            <div className="crm-zone-split__row">
+              <span>Assigned owner</span>
+              <strong>
+                {manualOwner ? (
+                  <>
+                    {manualOwner.name} <Badge tone="info">primary</Badge>
+                  </>
+                ) : (
+                  'No owner in this zone'
+                )}
+              </strong>
+            </div>
+          </div>
+          {!manualOwnerId ? (
+            <div className="crm-ov-banner crm-ov-banner--warn">
+              <TriangleAlert aria-hidden="true" />
+              <span>This zone has no team member mapped. Add one in Zone &amp; Assignment settings first.</span>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      <div className="crm-ov-banner crm-ov-banner--info">
+        <Info aria-hidden="true" />
+        <span>Manual assignments are kept and won’t be overwritten by future auto-routing.</span>
       </div>
     </Drawer>
   );

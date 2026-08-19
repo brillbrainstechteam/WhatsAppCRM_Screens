@@ -95,3 +95,17 @@
   font-size: var(--crm-font-size-sm);
   color: var(--crm-text-muted);
 }
+
+/* ---- Zone column + prominent bulk zone action -------------------------- */
+.crm-all__zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--crm-text-primary);
+}
+.crm-all__zone-hint {
+  color: var(--crm-text-muted);
+}
+.crm-all__bulk-zone {
+  font-weight: var(--crm-weight-semibold);
+}

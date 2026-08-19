@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Plus, SlidersHorizontal, X } from 'lucide-react';
+import { MapPin, Plus, SlidersHorizontal, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
 import { useWorkspace } from '@/app/workspace-context';
 import {
   Avatar,
+  Badge,
   Button,
   DataTable,
   EmptyState,
@@ -16,6 +17,8 @@ import {
 } from '@/design-system';
 import { findUser, users, type Contact } from '@/mock-data';
 import { ConsentBadge, ContactIdentity, contentStateView, SalesTierBadge, StageBadge } from '../components';
+import { assignZone } from '../zones/zone-assignment';
+import { getContactZone, useContactZones } from '../zones/contact-zone-store';
 import {
   consentOptions,
   distinctSources,
@@ -47,6 +50,7 @@ export default function AllContactsScreen() {
   const { branchId, whatsappNumberId, role } = useWorkspace();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  useContactZones(); // re-render when bulk zone assignment changes
 
   const scope = {
     branchId: branchId === 'all' ? null : branchId,
@@ -126,7 +130,10 @@ export default function AllContactsScreen() {
       key: 'owner',
       header: 'Owner',
       render: (c) => {
-        const owner = findUser(c.ownerId);
+        // A bulk zone assignment overrides the fixture owner (§5).
+        const override = getContactZone(c.id);
+        const ownerId = override?.ownerId ?? c.ownerId;
+        const owner = ownerId ? findUser(ownerId) : undefined;
         return owner ? (
           <span className="crm-all__owner">
             <Avatar initials={owner.initials} name={owner.name} size="sm" />
@@ -134,6 +141,28 @@ export default function AllContactsScreen() {
           </span>
         ) : (
           <span className="crm-all__unassigned">Unassigned</span>
+        );
+      },
+    },
+    {
+      key: 'zone',
+      header: 'Zone',
+      render: (c) => {
+        const assigned = getContactZone(c.id);
+        if (assigned) {
+          return (
+            <span className="crm-all__zone">
+              {assigned.zoneName}
+              <Badge tone={assigned.mode === 'manual' ? 'neutral' : 'info'}>{assigned.mode}</Badge>
+            </span>
+          );
+        }
+        // Not explicitly assigned — hint the zone its location would route to.
+        const auto = assignZone({ city: c.city });
+        return auto.zoneName ? (
+          <span className="crm-all__zone-hint">{auto.zoneName}</span>
+        ) : (
+          <span className="crm-all__unassigned">—</span>
         );
       },
     },
@@ -256,10 +285,29 @@ export default function AllContactsScreen() {
             <span className="crm-all__bulkscope"> of {rows.length} filtered</span>
           </span>
           <div className="crm-all__bulkactions">
+            {/* Zone assignment is prominent so contacts can be divided among
+                team members by geography (optional — §5/§6). */}
+            {can(role, 'assign') ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                iconLeft={<MapPin />}
+                className="crm-all__bulk-zone"
+                onClick={() =>
+                  openOverlay({
+                    drawer: 'assign-zone',
+                    count: String(selected.size),
+                    selectedIds: [...selected].join(','),
+                  })
+                }
+              >
+                Assign zone
+              </Button>
+            ) : null}
             {/* Hide bulk actions a role can never perform (hide-vs-disable). */}
             {can(role, 'assign') ? (
               <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'assign', count: String(selected.size) })}>
-                Assign
+                Assign owner
               </Button>
             ) : null}
             <Button variant="ghost" size="sm" onClick={() => openOverlay({ drawer: 'tags', count: String(selected.size) })}>

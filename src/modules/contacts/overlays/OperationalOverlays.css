@@ -137,3 +137,28 @@
 .crm-save-as-segment:hover:not(:disabled) {
   background: var(--crm-gold-tint);
 }
+
+/* ---- Bulk zone assignment preview -------------------------------------- */
+.crm-zone-split {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--crm-space-3) 0;
+}
+.crm-zone-split__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crm-space-3);
+  padding: var(--crm-space-2) 0;
+  border-bottom: 1px solid var(--crm-rule-soft);
+  font-size: var(--crm-font-size-sm);
+  color: var(--crm-text-secondary);
+}
+.crm-zone-split__row strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--crm-text-title);
+  font-variant-numeric: tabular-nums;
+}
