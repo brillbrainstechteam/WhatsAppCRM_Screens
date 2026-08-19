@@ -610,6 +610,11 @@ export function ResultsStep({ state }: { state: string | null }) {
         </Banner>
       )}
 
+      <Banner tone="info" icon={<MapPin />}>
+        Imported contacts were routed to zones and owners automatically. <strong>24 contacts</strong> need a
+        zone or owner — review them under <strong>Contacts → Needs attention</strong>.
+      </Banner>
+
       <div className="crm-preview-counts">
         {counts.map((c) => (
           <div key={c.label} className="crm-preview-count">

@@ -241,6 +241,8 @@ export interface ImportJob {
   duplicatePolicy: 'skip' | 'update' | 'create';
   createdAt: string;
   counts: { added: number; updated: number; skipped: number; rejected: number; total: number };
+  /** Contacts imported but left with an unresolved zone/owner (§7/§8). */
+  zoneExceptions?: number;
 }
 
 export type ActivityKind =

@@ -41,6 +41,12 @@ const statusLabel: Record<ImportJobStatus, string> = {
   failed: 'Failed',
 };
 
+function formatWhen(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
 /** One import-history row for the Imports & Sync hub (CON-S07 → CON-S08). */
 export function ImportRow({ job }: { job: ImportJob }) {
   const Icon = methodIcon[job.method];
@@ -54,15 +60,19 @@ export function ImportRow({ job }: { job: ImportJob }) {
       <span className="crm-import-row__primary">
         <span className="crm-import-row__title">{job.fileName ?? methodLabel[job.method]}</span>
         <span className="crm-import-row__meta">
-          {methodLabel[job.method]} · {job.sourceTag} · {startedBy}
+          {methodLabel[job.method]} · {job.sourceTag} · {startedBy} · {formatWhen(job.createdAt)}
         </span>
       </span>
       <span className="crm-import-row__counts">
         <span className="crm-import-row__count crm-import-row__count--added">+{job.counts.added}</span>
         <span className="crm-import-row__count">{job.counts.updated} upd</span>
+        <span className="crm-import-row__count">{job.counts.skipped} skip</span>
         <span className="crm-import-row__count crm-import-row__count--rejected">
           {job.counts.rejected} rej
         </span>
+        {job.zoneExceptions ? (
+          <Badge tone="warning">{job.zoneExceptions} to route</Badge>
+        ) : null}
       </span>
       <Badge tone={statusTone[job.status]}>{statusLabel[job.status]}</Badge>
     </Link>
