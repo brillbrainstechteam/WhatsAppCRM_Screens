@@ -85,8 +85,13 @@ export interface CallList {
   source: string;
   branchId: string;
   teamId: string | null;
+  /** Creator / owner of the list. */
   ownerId: string;
+  /** One or more team members the list is distributed to. */
+  assigneeIds: string[];
   createdAt: string;
+  /** Scheduled date the calls should be made (distinct from creation date). */
+  callDate: string | null;
   taskIds: string[];
   /** Set when the list was closed with remaining work moved back to the open queue. */
   closedNote: string | null;

@@ -201,3 +201,13 @@
   justify-content: space-between;
   gap: var(--crm-space-3);
 }
+
+/* Call date + creation date */
+.crm-listwiz__schedule {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--crm-space-3);
+}
+@media (max-width: 720px) {
+  .crm-listwiz__schedule { grid-template-columns: 1fr; }
+}

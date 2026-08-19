@@ -4,7 +4,7 @@ import { PageHeader } from '@/components';
 import { useScopedHref } from '@/app/use-scoped-href';
 import { useWorkspace } from '@/app/workspace-context';
 import { Button, DataTable, EmptyState, Tabs, type Column, type TabItem } from '@/design-system';
-import { findTeam } from '@/mock-data';
+import { findTeam, findUser } from '@/mock-data';
 import { useCallingData } from '../calling-data-context';
 import { ListStatusBadge } from '../components';
 import { listProgress, listsVisibleToRole } from '../calling-selectors';
@@ -52,9 +52,20 @@ export default function CallListsScreen() {
     },
     { key: 'source', header: 'Source', render: (list) => <span className="crm-lists__muted">{list.source}</span> },
     {
-      key: 'team',
-      header: 'Team',
-      render: (list) => (list.teamId ? findTeam(list.teamId)?.name ?? list.teamId : 'Unassigned'),
+      key: 'assignees',
+      header: 'Assignees',
+      render: (list) => {
+        const names = list.assigneeIds.map((id) => findUser(id)?.name ?? id);
+        if (names.length === 0) {
+          return <span className="crm-lists__muted">{list.teamId ? findTeam(list.teamId)?.name ?? 'Team' : 'Unassigned'}</span>;
+        }
+        return (
+          <span title={names.join(', ')}>
+            {names[0]}
+            {names.length > 1 ? <span className="crm-lists__muted"> +{names.length - 1}</span> : null}
+          </span>
+        );
+      },
     },
     {
       key: 'total',
@@ -92,9 +103,14 @@ export default function CallListsScreen() {
     },
     { key: 'status', header: 'Status', render: (list) => <ListStatusBadge status={list.status} /> },
     {
+      key: 'callDate',
+      header: 'Call date',
+      render: (list) => (list.callDate ? formatDate(list.callDate) : <span className="crm-lists__muted">—</span>),
+    },
+    {
       key: 'created',
       header: 'Created',
-      render: (list) => formatDate(list.createdAt),
+      render: (list) => <span className="crm-lists__muted">{formatDate(list.createdAt)}</span>,
     },
   ];
 

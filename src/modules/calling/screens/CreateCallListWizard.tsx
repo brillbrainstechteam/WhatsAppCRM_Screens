@@ -40,7 +40,10 @@ export default function CreateCallListWizard() {
   const step = searchParams.get('step') ?? 'audience';
   const prefilledSegmentId = searchParams.get('segmentId');
 
+  const todayStr = referenceNow().toISOString().slice(0, 10);
   const [name, setName] = useState('');
+  const [callDate, setCallDate] = useState(todayStr);
+  const [creationDate, setCreationDate] = useState(todayStr);
   const [audienceMode, setAudienceMode] = useState<AudienceMode>(prefilledSegmentId ? 'segment' : 'filters');
   const [segmentId, setSegmentId] = useState(prefilledSegmentId ?? '');
   const [stageFilter, setStageFilter] = useState('');
@@ -136,7 +139,10 @@ export default function CreateCallListWizard() {
 
   const createList = () => {
     const listId = `list_${Date.now()}`;
-    const dueAt = new Date(referenceNow().getTime() + 4 * 60 * 60 * 1000).toISOString();
+    // Tasks are due on the scheduled call date (09:00), else in 4 hours.
+    const dueAt = callDate
+      ? new Date(`${callDate}T09:00:00+05:30`).toISOString()
+      : new Date(referenceNow().getTime() + 4 * 60 * 60 * 1000).toISOString();
     const newTasks: CallTask[] = eligible.map((contact, index) => {
       const number =
         callingNumbers.find((n) => n.branchId === contact.branchId && n.providerConnected) ??
@@ -168,6 +174,10 @@ export default function CreateCallListWizard() {
     const listBranchId =
       [...branchCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? currentUser.branchId;
 
+    const assigneeIds = [
+      ...new Set(newTasks.map((t) => t.assigneeId).filter((id): id is string => Boolean(id))),
+    ];
+
     const newList: CallList = {
       id: listId,
       name: name.trim(),
@@ -181,7 +191,9 @@ export default function CreateCallListWizard() {
       branchId: listBranchId,
       teamId: null,
       ownerId: currentUser.id,
-      createdAt: new Date().toISOString(),
+      assigneeIds,
+      createdAt: creationDate ? new Date(`${creationDate}T09:00:00+05:30`).toISOString() : new Date().toISOString(),
+      callDate: callDate ? new Date(`${callDate}T09:00:00+05:30`).toISOString() : null,
       taskIds: newTasks.map((t) => t.id),
       closedNote: null,
     };
@@ -227,6 +239,23 @@ export default function CreateCallListWizard() {
     return (
       <div className="crm-listwiz">
         <Input label="List name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Diwali Outreach — Delhi" required />
+
+        <div className="crm-listwiz__schedule">
+          <Input
+            label="Call date"
+            type="date"
+            value={callDate}
+            onChange={(e) => setCallDate(e.target.value)}
+            hint="When these calls should be made"
+          />
+          <Input
+            label="Creation date"
+            type="date"
+            value={creationDate}
+            onChange={(e) => setCreationDate(e.target.value)}
+            hint="Defaults to today"
+          />
+        </div>
 
         <div className="crm-listwiz__mode">
           {(['segment', 'filters', 'manual'] as AudienceMode[]).map((mode) => (
