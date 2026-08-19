@@ -8,6 +8,7 @@ import { contactsInScope, findUser, type Contact } from '@/mock-data';
 import { BreakdownBars, contentStateView, type BreakdownItem } from '../components';
 import { isIncomplete } from '../contact-selectors';
 import { salesTierLabel, stageLabel } from '../contact-labels';
+import { assignZone } from '../zones/zone-assignment';
 import './ContactReportsScreen.css';
 
 const REFERENCE_NOW = new Date('2026-08-10T00:00:00+05:30').getTime();
@@ -75,6 +76,19 @@ export default function ContactReportsScreen() {
     href: scopedHref('/contacts/all', { q: g.key }),
   }));
 
+  const byZone: BreakdownItem[] = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const c of rows) {
+      const r = assignZone({ city: c.city });
+      const label =
+        r.zoneName ?? (r.status === 'location-required' ? 'Location required' : 'Unmapped zone');
+      map.set(label, (map.get(label) ?? 0) + 1);
+    }
+    return [...map.entries()]
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [rows]);
+
   const scopeNote = [branch ? branch.name : 'All branches', whatsappNumber ? whatsappNumber.displayName : 'All numbers'].join(' · ');
 
   const state = searchParams.get('state');
@@ -116,9 +130,10 @@ export default function ContactReportsScreen() {
       <section className="crm-reports__grid">
         <BreakdownBars title="By stage" items={byStage} total={total} />
         <BreakdownBars title="By source" items={bySource} total={total} />
-        <BreakdownBars title="By owner" items={byOwner} total={total} />
+        <BreakdownBars title="By team member" items={byOwner} total={total} />
+        <BreakdownBars title="By zone" items={byZone} total={total} />
         <BreakdownBars title="Sales tier distribution" items={byTier} total={total} />
-        <BreakdownBars title="By location" items={byCity} total={total} />
+        <BreakdownBars title="By city" items={byCity} total={total} />
         <div className="crm-reports__quality">
           <h3 className="crm-reports__quality-title">Data quality</h3>
           <QualityRow label="Complete profiles" value={total - incomplete} total={total} />
