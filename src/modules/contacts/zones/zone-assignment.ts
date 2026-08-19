@@ -8,8 +8,9 @@
  * the UI can surface them for action.
  */
 
-import { zones, cityToState, findZone } from '@/mock-data';
+import { cityToState } from '@/mock-data';
 import type { Zone } from '@/mock-data';
+import { getZones, findZoneLive } from './zone-store';
 
 export type AssignmentStatus =
   | 'assigned'
@@ -98,7 +99,7 @@ export function assignZone(loc: ContactLocation): AssignmentResult {
     };
   }
 
-  const activeZones = zones.filter((z) => z.active);
+  const activeZones = getZones().filter((z) => z.active);
 
   // 1) City-level rule (priority).
   let matchedBy: 'city' | 'state' | null = null;
@@ -191,7 +192,7 @@ export function summarizeAssignments(
     assigned,
     byZone: [...zoneCounts.entries()].map(([zoneId, count]) => ({
       zoneId,
-      zoneName: findZone(zoneId)?.name ?? zoneId,
+      zoneName: findZoneLive(zoneId)?.name ?? zoneId,
       count,
     })),
     byOwner: [...ownerCounts.entries()].map(([ownerId, count]) => ({ ownerId, count })),

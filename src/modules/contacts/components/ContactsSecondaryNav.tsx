@@ -1,6 +1,7 @@
 import {
   ChartNoAxesCombined,
   LayoutGrid,
+  MapPin,
   ShieldCheck,
   Upload,
   Users,
@@ -41,6 +42,12 @@ const items: SecondaryNavItem[] = [
     icon: ChartNoAxesCombined,
     matchPrefix: '/contacts/reports',
     requires: 'viewReports',
+  },
+  {
+    label: 'Zones',
+    to: '/contacts/zones',
+    icon: MapPin,
+    matchPrefix: '/contacts/zones',
   },
 ];
 
