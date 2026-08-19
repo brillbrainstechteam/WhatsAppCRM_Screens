@@ -4,6 +4,7 @@ export {
   DispositionBadge,
   TaskStatusBadge,
   ListStatusBadge,
+  CallChannelBadge,
 } from './Badges';
 export { ContactCell } from './ContactCell';
 export { ProviderDisconnectedBanner, ProviderFailureBanner } from './ProviderBanner';

@@ -12,6 +12,7 @@ export const callingNumbers: CallingNumber[] = [
     id: 'cn_delhi_sales',
     label: 'Delhi Sales Dialer',
     branchId: 'branch_delhi',
+    channel: 'phone',
     providerName: 'Exotel',
     providerConnected: true,
     capabilities: {
@@ -30,6 +31,7 @@ export const callingNumbers: CallingNumber[] = [
     id: 'cn_mumbai_sales',
     label: 'Mumbai Sales Dialer',
     branchId: 'branch_mumbai',
+    channel: 'phone',
     providerName: 'Ozonetel',
     providerConnected: true,
     capabilities: {
@@ -48,6 +50,7 @@ export const callingNumbers: CallingNumber[] = [
     id: 'cn_delhi_support',
     label: 'Delhi Support Line',
     branchId: 'branch_delhi',
+    channel: 'whatsapp',
     providerName: null,
     providerConnected: false,
     capabilities: {
@@ -66,6 +69,7 @@ export const callingNumbers: CallingNumber[] = [
     id: 'cn_bengaluru_service',
     label: 'Bengaluru Service Line',
     branchId: 'branch_bengaluru',
+    channel: 'whatsapp',
     providerName: null,
     providerConnected: false,
     capabilities: {

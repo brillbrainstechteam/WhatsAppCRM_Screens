@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlarmClockCheck, CalendarClock, History, ListChecks, PhoneCall, Plus, Users } from 'lucide-react';
+import { AlarmClockCheck, CalendarClock, ListChecks, PhoneCall, Plus, Users } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components';
@@ -120,17 +120,6 @@ export default function CallDeskScreen() {
         description="Know who to call next, why you're calling, and how fast you can log the result."
         actions={
           <>
-            <Button variant="secondary" iconLeft={<History />} onClick={() => navigate(scopedHref('/calling/history'))}>
-              History
-            </Button>
-            <Button variant="secondary" onClick={() => navigate(scopedHref('/calling/lists'))}>
-              Call Lists
-            </Button>
-            {can(role, 'calling.view_analytics') ? (
-              <Button variant="secondary" onClick={() => navigate(scopedHref('/calling/analytics'))}>
-                Analytics
-              </Button>
-            ) : null}
             {can(role, 'calling.create_list') ? (
               <Button
                 variant="secondary"

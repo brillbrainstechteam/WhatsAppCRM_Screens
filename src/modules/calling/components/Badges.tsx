@@ -1,3 +1,4 @@
+import { MessageCircle, Phone } from 'lucide-react';
 import { Badge, StatusBadge } from '@/design-system';
 import type { BadgeTone } from '@/design-system';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../calling-labels';
 import type {
   BusinessDisposition,
+  CallChannel,
   CallListStatus,
   CallTaskStatus,
   ConnectionStatus,
@@ -45,4 +47,19 @@ export function TaskStatusBadge({ status }: { status: CallTaskStatus }) {
 
 export function ListStatusBadge({ status }: { status: CallListStatus }) {
   return <StatusBadge tone={listStatusTone[status]}>{listStatusLabel[status]}</StatusBadge>;
+}
+
+/** WhatsApp call vs general/tele call (§ call-type bifurcation). */
+export function CallChannelBadge({ channel }: { channel: CallChannel }) {
+  return channel === 'whatsapp' ? (
+    <Badge tone="success">
+      <MessageCircle size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+      WhatsApp call
+    </Badge>
+  ) : (
+    <Badge tone="info">
+      <Phone size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+      Phone call
+    </Badge>
+  );
 }

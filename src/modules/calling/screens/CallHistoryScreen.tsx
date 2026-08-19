@@ -13,7 +13,8 @@ import {
 } from '@/design-system';
 import { findContact, findUser, users } from '@/mock-data';
 import { useCallingData } from '../calling-data-context';
-import { CallRecordDrawer, ConnectionStatusBadge, ContactCell, DispositionBadge } from '../components';
+import { CallChannelBadge, CallRecordDrawer, ConnectionStatusBadge, ContactCell, DispositionBadge } from '../components';
+import { findCallingNumber } from '../data';
 import { applyBranchScope, attemptsVisibleToRole, filterHistory } from '../calling-selectors';
 import { connectionStatusLabel, dispositionLabel } from '../calling-labels';
 import type { CallAttempt } from '../domain';
@@ -89,7 +90,7 @@ export default function CallHistoryScreen() {
     ...Object.entries(connectionStatusLabel).map(([value, label]) => ({ value, label })),
   ];
   const dispositionOptions = [
-    { value: '', label: 'All dispositions' },
+    { value: '', label: 'All statuses' },
     ...Object.entries(dispositionLabel).map(([value, label]) => ({ value, label })),
   ];
 
@@ -113,13 +114,22 @@ export default function CallHistoryScreen() {
       render: (attempt) => <span className="crm-history__muted">{formatDateTime(attempt.startedAt)}</span>,
     },
     {
+      key: 'type',
+      header: 'Type',
+      render: (attempt) => {
+        const task = tasks.find((t) => t.id === attempt.taskId);
+        const number = task ? findCallingNumber(task.numberId) : undefined;
+        return number ? <CallChannelBadge channel={number.channel} /> : <span className="crm-history__muted">—</span>;
+      },
+    },
+    {
       key: 'connection',
       header: 'Connection',
       render: (attempt) => <ConnectionStatusBadge status={attempt.connectionStatus} />,
     },
     {
       key: 'disposition',
-      header: 'Disposition',
+      header: 'Status',
       render: (attempt) => (attempt.disposition ? <DispositionBadge disposition={attempt.disposition} /> : <span className="crm-history__muted">—</span>),
     },
     {
@@ -185,7 +195,7 @@ export default function CallHistoryScreen() {
           onChange={(e) => setParam('connection', e.target.value)}
         />
         <Select
-          label="Disposition"
+          label="Status"
           hideLabel
           size="sm"
           options={dispositionOptions}

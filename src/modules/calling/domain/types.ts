@@ -114,10 +114,15 @@ export interface CallingNumberCapabilities {
   voiceAI: boolean;
 }
 
+/** How a call is placed: over a WhatsApp number, or a regular telephony line. */
+export type CallChannel = 'whatsapp' | 'phone';
+
 export interface CallingNumber {
   id: string;
   label: string;
   branchId: string;
+  /** WhatsApp calling vs general/tele calling (§ call-type bifurcation). */
+  channel: CallChannel;
   providerName: string | null;
   providerConnected: boolean;
   capabilities: CallingNumberCapabilities;
