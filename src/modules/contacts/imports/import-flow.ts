@@ -40,6 +40,7 @@ export const stepLabels: Record<StepId, string> = {
 
 export const methodLabels: Record<ImportMethod, string> = {
   csv: 'CSV / Excel',
+  sheets: 'Google Sheets',
   intelligent: 'Intelligent extraction',
   google: 'Google Contacts',
   mobile: 'Mobile contacts',

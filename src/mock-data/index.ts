@@ -4,6 +4,7 @@ export * from './contacts';
 export * from './companies';
 export * from './segments';
 export * from './imports';
+export * from './zones';
 export * from './activity';
 export * from './duplicates';
 export * from './dashboard';

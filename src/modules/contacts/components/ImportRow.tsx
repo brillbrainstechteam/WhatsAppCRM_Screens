@@ -1,4 +1,4 @@
-import { FileSpreadsheet, ScanLine, Smartphone, Contact as ContactIcon } from 'lucide-react';
+import { FileSpreadsheet, ScanLine, Sheet, Smartphone, Contact as ContactIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/design-system';
@@ -9,6 +9,7 @@ import './ImportRow.css';
 
 const methodIcon: Record<ImportMethod, LucideIcon> = {
   csv: FileSpreadsheet,
+  sheets: Sheet,
   intelligent: ScanLine,
   google: ContactIcon,
   mobile: Smartphone,
@@ -17,6 +18,7 @@ const methodIcon: Record<ImportMethod, LucideIcon> = {
 
 const methodLabel: Record<ImportMethod, string> = {
   csv: 'CSV / Excel',
+  sheets: 'Google Sheets',
   intelligent: 'Intelligent extraction',
   google: 'Google Contacts',
   mobile: 'Mobile contacts',

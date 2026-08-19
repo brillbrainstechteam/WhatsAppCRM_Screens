@@ -1,9 +1,12 @@
 import {
   Contact as ContactIcon,
+  Download,
   FileSpreadsheet,
   FileText,
   Info,
+  MapPin,
   ScanLine,
+  Sheet,
   ShieldCheck,
   Smartphone,
   TriangleAlert,
@@ -13,7 +16,10 @@ import {
 import type { ReactNode } from 'react';
 import { Badge, Button, Checkbox, Input, Select } from '@/design-system';
 import type { ImportMethod } from '@/mock-data';
+import { findUser } from '@/mock-data';
 import { methodLabels } from './import-flow';
+import { downloadTemplate, templateFields } from './import-template';
+import { summarizeAssignments, type ContactLocation } from '../zones/zone-assignment';
 import './steps.css';
 
 /* ---- Shared bits -------------------------------------------------------- */
@@ -41,11 +47,36 @@ function StepIntro({ title, description }: { title: string; description: string 
 /* ---- CON-S20 Method ----------------------------------------------------- */
 const methodCards: { id: ImportMethod; icon: ReactNode; blurb: string }[] = [
   { id: 'csv', icon: <FileSpreadsheet />, blurb: 'Upload a CSV or Excel export and map columns.' },
+  { id: 'sheets', icon: <Sheet />, blurb: 'Use a Google Sheets template, or map an existing sheet.' },
   { id: 'intelligent', icon: <ScanLine />, blurb: 'Extract contacts from images, PDFs, registers or business cards.' },
   { id: 'google', icon: <ContactIcon />, blurb: 'Import from a connected Google account (read-only).' },
   { id: 'mobile', icon: <Smartphone />, blurb: 'Guide a device export, or upload the resulting VCF.' },
   { id: 'vcf', icon: <FileText />, blurb: 'Upload a .vcf contact card file.' },
 ];
+
+/* ---- Shared: Download Import Template block (§1) ------------------------- */
+export function TemplateDownload({ compact }: { compact?: boolean }) {
+  const mandatory = templateFields.filter((f) => f.required).map((f) => f.label);
+  return (
+    <div className={`crm-template-cta${compact ? ' crm-template-cta--compact' : ''}`}>
+      <div className="crm-template-cta__text">
+        <p className="crm-template-cta__title">Don’t have a prepared file?</p>
+        <p className="crm-template-cta__sub">
+          Start from our template — it has every supported field, with mandatory ones marked (
+          {mandatory.join(', ')}).
+        </p>
+      </div>
+      <div className="crm-template-cta__actions">
+        <Button variant="secondary" size="sm" iconLeft={<Download />} onClick={() => downloadTemplate('csv')}>
+          Download Import Template (CSV)
+        </Button>
+        <Button variant="secondary" size="sm" iconLeft={<Download />} onClick={() => downloadTemplate('excel')}>
+          Excel
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function MethodStep({ method, onPick }: { method: ImportMethod | null; onPick: (m: ImportMethod) => void }) {
   return (
@@ -129,6 +160,71 @@ export function SourceStep({
     );
   }
 
+  if (method === 'sheets') {
+    return (
+      <div>
+        <StepIntro
+          title="Google Sheets"
+          description="Fill a preformatted Google Sheet, or map columns from an existing sheet. Read on demand — no continuous sync."
+        />
+        {googleConnected ? (
+          <div className="crm-source-google">
+            <Banner tone="success" icon={<CheckCircle2 />}>
+              <strong>Connected</strong> as anita.sharma@northline.example.
+            </Banner>
+
+            <div className="crm-sheets">
+              <div className="crm-sheets__option">
+                <h3 className="crm-sheets__opt-title">Start from a template</h3>
+                <p className="crm-sheets__opt-desc">
+                  Creates a preformatted Google Sheet with the same fields as the CSV template. Fill it
+                  in, then pick it below.
+                </p>
+                <Button variant="secondary" size="sm" iconLeft={<FileSpreadsheet />}>
+                  Create Google Sheets template
+                </Button>
+              </div>
+
+              <div className="crm-sheets__option">
+                <h3 className="crm-sheets__opt-title">Use a spreadsheet</h3>
+                <div className="crm-sheets__pickers">
+                  <Select
+                    label="Spreadsheet"
+                    options={[
+                      { value: 'tmpl', label: 'TalkTrack Contacts Import (template)' },
+                      { value: 'walkins', label: 'Delhi Walk-ins — Aug 2026' },
+                      { value: 'expo', label: 'Trade Expo Leads' },
+                    ]}
+                  />
+                  <Select
+                    label="Sheet / tab"
+                    options={[
+                      { value: 'sheet1', label: 'Sheet1' },
+                      { value: 'contacts', label: 'Contacts' },
+                    ]}
+                  />
+                </div>
+                <p className="crm-sheets__note">
+                  An existing sheet doesn’t need the template — you’ll map its columns to contact fields
+                  next.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="crm-source-google">
+            <Banner tone="warn" icon={<TriangleAlert />}>
+              <strong>Not connected.</strong> Connect a Google account to read your spreadsheets.
+            </Banner>
+            <Button variant="primary" onClick={onOpenGoogle}>
+              Connect Google account
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (method === 'mobile') {
     return (
       <div>
@@ -159,6 +255,7 @@ export function SourceStep({
             : 'We’ll read the file and let you map columns to contact fields.'
         }
       />
+      {method === 'csv' ? <TemplateDownload /> : null}
       <UploadZone
         hint={isIntelligent ? 'Accepted: JPG, PNG, PDF up to 20 MB' : method === 'vcf' ? 'Accepted: .vcf up to 10 MB' : 'Accepted: .csv, .xlsx up to 20 MB'}
         fileName={invalidFile ? undefined : isIntelligent ? 'business-cards-batch.pdf' : method === 'vcf' ? 'contacts.vcf' : 'delhi-walkins-aug.csv'}
@@ -323,6 +420,29 @@ export function ValidateStep({ state }: { state: string | null }) {
 }
 
 /* ---- CON-S25 Preview ---------------------------------------------------- */
+
+// Representative valid-contact locations for this import, expanded from a
+// compact spec so the real zone engine (city→state→zone→owner) produces the
+// distribution shown — city rules win over state rules (Gurugram → Delhi NCR).
+const PREVIEW_LOCATION_SPEC: { city: string; state?: string; n: number }[] = [
+  { city: 'Gurugram', n: 64 },
+  { city: 'New Delhi', n: 58 },
+  { city: 'Noida', n: 22 },
+  { city: 'Mumbai', n: 26 },
+  { city: 'Pune', n: 14 },
+  { city: 'Chandigarh', n: 18 },
+  { city: 'Bengaluru', n: 12 }, // South zone has no owner → owner-not-assigned
+  { city: '', n: 6 }, // no city/state → location-required
+  { city: 'Rajkot', n: 4 }, // unknown → unmapped-zone
+  { city: 'Indore', n: 2 }, // unknown → unmapped-zone
+];
+
+function previewLocations(): ContactLocation[] {
+  return PREVIEW_LOCATION_SPEC.flatMap(({ city, state, n }) =>
+    Array.from({ length: n }, () => ({ city, state })),
+  );
+}
+
 export function PreviewStep() {
   const counts = [
     { label: 'New', value: 214, tone: 'success' as const },
@@ -330,6 +450,12 @@ export function PreviewStep() {
     { label: 'Skip', value: 31, tone: 'neutral' as const },
     { label: 'Reject', value: 4, tone: 'danger' as const },
   ];
+  const assignment = summarizeAssignments(previewLocations());
+  const exceptionTotal =
+    assignment.exceptions.locationRequired +
+    assignment.exceptions.unmappedZone +
+    assignment.exceptions.ownerNotAssigned;
+
   return (
     <div>
       <StepIntro title="Preview before import" description="Review what will happen. Nothing is written until you start the import." />
@@ -341,9 +467,69 @@ export function PreviewStep() {
           </div>
         ))}
       </div>
+
+      {/* Zone + owner assignment preview (§7) */}
+      <section className="crm-assign-preview">
+        <div className="crm-assign-preview__head">
+          <MapPin aria-hidden="true" />
+          <h3 className="crm-assign-preview__title">Zone &amp; owner assignment</h3>
+          <span className="crm-assign-preview__meta">
+            {assignment.assigned} of {assignment.total} valid contacts routed automatically
+          </span>
+        </div>
+
+        <div className="crm-assign-preview__cols">
+          <div className="crm-assign-preview__col">
+            <h4 className="crm-assign-preview__col-title">By zone</h4>
+            {assignment.byZone.map((z) => (
+              <div key={z.zoneId} className="crm-assign-row">
+                <span>{z.zoneName}</span>
+                <strong>{z.count}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="crm-assign-preview__col">
+            <h4 className="crm-assign-preview__col-title">By team member</h4>
+            {assignment.byOwner.map((o) => (
+              <div key={o.ownerId} className="crm-assign-row">
+                <span>{findUser(o.ownerId)?.name ?? o.ownerId}</span>
+                <strong>{o.count}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {exceptionTotal > 0 ? (
+          <div className="crm-assign-exceptions">
+            <p className="crm-assign-exceptions__title">
+              {exceptionTotal} contact{exceptionTotal !== 1 ? 's' : ''} need attention before or after import
+            </p>
+            <ul className="crm-assign-exceptions__list">
+              {assignment.exceptions.locationRequired > 0 && (
+                <li><Badge tone="warning">Location required</Badge> {assignment.exceptions.locationRequired} missing city/state</li>
+              )}
+              {assignment.exceptions.unmappedZone > 0 && (
+                <li><Badge tone="warning">Unmapped zone</Badge> {assignment.exceptions.unmappedZone} not in any zone</li>
+              )}
+              {assignment.exceptions.ownerNotAssigned > 0 && (
+                <li><Badge tone="danger">Owner not assigned</Badge> {assignment.exceptions.ownerNotAssigned} in a zone with no team member</li>
+              )}
+            </ul>
+            <div className="crm-assign-exceptions__actions">
+              <Button variant="secondary" size="sm">Bulk-assign zone / owner</Button>
+              <Button variant="secondary" size="sm" iconLeft={<Download />}>Download exceptions</Button>
+            </div>
+            <p className="crm-assign-exceptions__hint">
+              You can continue with valid contacts and correct these later — exceptions are never silently
+              assigned to an arbitrary owner.
+            </p>
+          </div>
+        ) : null}
+      </section>
+
       <div className="crm-preview-summary">
         <SummaryRow label="Source tag" value="Walk-in register" />
-        <SummaryRow label="Assignment" value="Meera Nair" />
+        <SummaryRow label="Assignment" value="Zone-based (auto)" />
         <SummaryRow label="Duplicate policy" value="Update existing (fill blanks)" />
         <SummaryRow label="Sync authority" value="CRM is source of truth" />
       </div>

@@ -87,7 +87,9 @@ export function ImportWizard() {
   /* ---- Continue-enabled rules per step -------------------------------- */
   const continueDisabled =
     (currentStep === 'method' && !method) ||
-    (currentStep === 'source' && (state === 'invalid-file' || (method === 'google' && !googleConnected))) ||
+    (currentStep === 'source' &&
+      (state === 'invalid-file' ||
+        ((method === 'google' || method === 'sheets') && !googleConnected))) ||
     (currentStep === 'mapping' && state === 'incomplete-mapping');
 
   return (

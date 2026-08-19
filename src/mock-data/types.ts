@@ -201,7 +201,27 @@ export interface Segment {
   usedByCampaignIds: string[];
 }
 
-export type ImportMethod = 'csv' | 'intelligent' | 'google' | 'mobile' | 'vcf';
+export type ImportMethod = 'csv' | 'sheets' | 'intelligent' | 'google' | 'mobile' | 'vcf';
+
+/**
+ * Zone-based routing config. Contacts are assigned to a geographical zone from
+ * their city/state, and each zone maps to one or more team members. City rules
+ * take priority over state rules (e.g. Gurugram → Delhi NCR even though Haryana
+ * as a state → North).
+ */
+export interface Zone {
+  id: string;
+  name: string;
+  active: boolean;
+  /** State-level rules — matched when no city rule applies. */
+  states: string[];
+  /** City-level rules — take priority over state rules. */
+  cities: string[];
+  /** Team members that own contacts in this zone. */
+  memberUserIds: string[];
+  /** Primary owner when several members share the zone. */
+  primaryOwnerId: string | null;
+}
 
 export type ImportJobStatus =
   | 'queued'

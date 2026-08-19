@@ -5,6 +5,7 @@ import {
   FileText,
   Plus,
   ScanLine,
+  Sheet,
   Smartphone,
   Upload,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import { Badge, Button, StatusBadge } from '@/design-system';
 import { importJobs, type ImportMethod } from '@/mock-data';
 import { ImportRow } from '../components';
 import { methodLabels } from '../imports/import-flow';
+import { downloadTemplate } from '../imports/import-template';
 import './ImportsHubScreen.css';
 
 /**
@@ -33,6 +35,7 @@ export default function ImportsHubScreen() {
 
   const methods: { id: ImportMethod; icon: ReactNode; blurb: string }[] = [
     { id: 'csv', icon: <FileSpreadsheet />, blurb: 'Upload a CSV or Excel export.' },
+    { id: 'sheets', icon: <Sheet />, blurb: 'Template or existing Google Sheet.' },
     { id: 'intelligent', icon: <ScanLine />, blurb: 'Extract from images, PDFs or cards.' },
     { id: 'google', icon: <ContactIcon />, blurb: 'Sync from Google Contacts.' },
     { id: 'mobile', icon: <Smartphone />, blurb: 'Export from a phone.' },
@@ -46,8 +49,13 @@ export default function ImportsHubScreen() {
         description="Bring contacts in from files, images or connected sources — and track every import."
         actions={
           <>
-            <Button variant="secondary" iconLeft={<Download />} title="Download a sample CSV template">
-              Sample template
+            <Button
+              variant="secondary"
+              iconLeft={<Download />}
+              title="Download the contact import template (CSV)"
+              onClick={() => downloadTemplate('csv')}
+            >
+              Download Import Template
             </Button>
             <Button variant="secondary" iconLeft={<Plus />} onClick={() => setSearchParams((p) => { const n = new URLSearchParams(p); n.set('drawer', 'contact'); n.set('mode', 'add'); return n; })}>
               Add manually
