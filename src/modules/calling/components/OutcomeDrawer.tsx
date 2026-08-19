@@ -38,6 +38,34 @@ const dispositionOptions: { value: BusinessDisposition; label: string }[] = [
   { value: 'completed', label: 'Completed' },
 ];
 
+/**
+ * Every logged call resolves to one of: closed, follow-up, or no-response
+ * (kept open). This drives the "each call has a closure or a follow-up status"
+ * requirement and is shown to the agent before they save.
+ */
+function resolutionFor(
+  connection: ConnectionStatus | null,
+  disposition: BusinessDisposition | null,
+): { kind: 'closed' | 'follow_up' | 'open' | 'no_response'; text: string; tone: string } | null {
+  if (!connection) return null;
+  if (connection === 'invalid') {
+    return { kind: 'open', tone: 'warn', text: 'Invalid number — update the contact before retrying.' };
+  }
+  if (connection !== 'connected') {
+    return { kind: 'no_response', tone: 'warn', text: 'No response — the call stays open for another attempt.' };
+  }
+  if (disposition === 'completed' || disposition === 'not_interested') {
+    return { kind: 'closed', tone: 'success', text: 'This call will be marked Closed.' };
+  }
+  if (disposition === 'follow_up') {
+    return { kind: 'follow_up', tone: 'info', text: 'A follow-up will be scheduled — the call stays tracked.' };
+  }
+  if (disposition === 'interested') {
+    return { kind: 'open', tone: 'info', text: 'Open — capture the next step (e.g. send WhatsApp).' };
+  }
+  return null;
+}
+
 function suggestedNextAction(connection: ConnectionStatus | null, disposition: BusinessDisposition | null): NextActionKey {
   if (connection === 'invalid') return 'update_customer';
   if (connection !== 'connected') return 'none';
@@ -78,6 +106,7 @@ export function OutcomeDrawer({ open, task, contactName, durationSeconds, onClos
 
   const effectiveNextAction = nextAction ?? suggestedNextAction(connection, disposition);
   const canSave = connection !== null && (connection !== 'connected' || disposition !== null);
+  const resolution = resolutionFor(connection, disposition);
 
   const reset = () => {
     setConnection(null);
@@ -187,6 +216,22 @@ export function OutcomeDrawer({ open, task, contactName, durationSeconds, onClos
           </fieldset>
         ) : null}
 
+        {canSave && resolution ? (
+          <div className={`crm-outcome__resolution crm-outcome__resolution--${resolution.tone}`}>
+            <strong>{resolutionHeading(resolution.kind)}</strong>
+            <span>{resolution.text}</span>
+          </div>
+        ) : null}
+
+        {connection ? (
+          <Textarea
+            label="Call summary"
+            hint="A short summary of what happened — powers follow-ups and call intelligence."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        ) : null}
+
         {connection ? (
           <Select
             label="Next action"
@@ -199,11 +244,10 @@ export function OutcomeDrawer({ open, task, contactName, durationSeconds, onClos
         {connection ? (
           <div className="crm-outcome__details">
             <button type="button" className="crm-outcome__toggle" onClick={() => setDetailsOpen((v) => !v)}>
-              {detailsOpen ? 'Hide' : 'Add'} notes, requirement, objection &amp; lifecycle
+              {detailsOpen ? 'Hide' : 'Add'} requirement, objection &amp; lifecycle
             </button>
             {detailsOpen ? (
               <div className="crm-outcome__collapsed">
-                <Textarea label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
                 <Textarea
                   label="Requirement"
                   value={requirement}
@@ -230,6 +274,13 @@ export function OutcomeDrawer({ open, task, contactName, durationSeconds, onClos
       </div>
     </Drawer>
   );
+}
+
+function resolutionHeading(kind: 'closed' | 'follow_up' | 'open' | 'no_response'): string {
+  if (kind === 'closed') return 'Closed';
+  if (kind === 'follow_up') return 'Follow-up';
+  if (kind === 'no_response') return 'No response';
+  return 'Open';
 }
 
 function formatDuration(seconds: number): string {

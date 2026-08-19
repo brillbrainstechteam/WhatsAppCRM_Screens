@@ -65,3 +65,31 @@
   font-size: var(--crm-font-size-sm);
   color: var(--crm-text-muted);
 }
+
+/* ---- Resolution banner (closed / follow-up / no-response) --------------- */
+.crm-outcome__resolution {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--crm-space-3) var(--crm-space-4);
+  border-radius: var(--crm-radius-md);
+  border: 1px solid var(--crm-border-subtle);
+  font-size: var(--crm-font-size-sm);
+}
+.crm-outcome__resolution strong {
+  font-size: var(--crm-font-size-md);
+}
+.crm-outcome__resolution--success {
+  background: var(--crm-green-tint);
+  border-color: var(--crm-green-border);
+  color: var(--crm-green-dark);
+}
+.crm-outcome__resolution--info {
+  background: var(--crm-info-50, var(--crm-surface-band));
+  color: var(--crm-text-secondary);
+}
+.crm-outcome__resolution--warn {
+  background: var(--crm-warn-tint);
+  border-color: var(--crm-gold-border);
+  color: var(--crm-gold-dark);
+}
