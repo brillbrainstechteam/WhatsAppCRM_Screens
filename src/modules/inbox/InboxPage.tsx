@@ -810,38 +810,43 @@ export default function InboxPage({ standalone = false }: { standalone?: boolean
             )}
           </div>
 
-          {/* Normal toolbar — Conversations · Filter · Sort · Search · Select (spec §7/§27) */}
+          {/* Normal toolbar — Conversations · Sort · Filter · Search · Select (spec §7/§27) */}
           {!isSearchMode && !isBulkMode && (
             <div className="crm-inbox-list-toolbar">
-              <span className="crm-inbox-list-toolbar__count">
-                Conversations
-                {!isLoading && conversations.length > 0 && (
-                  <span className="crm-inbox-list-toolbar__num"> {conversations.length}</span>
+              <div className="crm-inbox-list-toolbar__head">
+                <span className="crm-inbox-list-toolbar__count">
+                  Conversations
+                  {!isLoading && conversations.length > 0 && (
+                    <span className="crm-inbox-list-toolbar__num">{conversations.length}</span>
+                  )}
+                </span>
+                {policy.canBulkAction && conversations.length > 0 && (
+                  <button className="crm-inbox-select-btn" onClick={enterBulkMode}>
+                    <CheckSquare size={14} /> Select
+                  </button>
                 )}
-              </span>
-              <Select
-                label="Sort"
-                hideLabel
-                value={sortKey}
-                onChange={(e) => setSort(e.target.value)}
-                options={SORT_OPTIONS}
-                size="sm"
-              />
-              <IconButton
-                label="Filters"
-                icon={<SlidersHorizontal size={14} />}
-                onClick={() => openOverlay('drawer', 'filters')}
-              />
-              <IconButton
-                label="Search conversations"
-                icon={<Search size={14} />}
-                onClick={() => openSearchMode('contacts')}
-              />
-              {policy.canBulkAction && conversations.length > 0 && (
-                <button className="crm-inbox-select-btn" onClick={enterBulkMode}>
-                  <CheckSquare size={14} /> Select
-                </button>
-              )}
+              </div>
+              <div className="crm-inbox-list-toolbar__controls">
+                <Select
+                  className="crm-inbox-sort"
+                  label="Sort"
+                  hideLabel
+                  value={sortKey}
+                  onChange={(e) => setSort(e.target.value)}
+                  options={SORT_OPTIONS}
+                  size="sm"
+                />
+                <IconButton
+                  label="Filters"
+                  icon={<SlidersHorizontal size={16} />}
+                  onClick={() => openOverlay('drawer', 'filters')}
+                />
+                <IconButton
+                  label="Search conversations"
+                  icon={<Search size={16} />}
+                  onClick={() => openSearchMode('contacts')}
+                />
+              </div>
             </div>
           )}
 
