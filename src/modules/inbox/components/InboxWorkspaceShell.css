@@ -1,10 +1,20 @@
+/* ---- Inbox page: full-width queue strip above the 3-column workspace ---- */
+.crm-inbox-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--crm-surface-page);
+}
+
 /* ---- 3-column inbox workspace layout ------------------------------------ */
 
 .crm-inbox-workspace {
   display: grid;
   /* Left sidebar | Center detail | Right context */
   grid-template-columns: 320px 1fr 320px;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   background: var(--crm-surface-page);
 }
@@ -182,17 +192,19 @@
   color: var(--crm-text-muted);
 }
 
-/* ---- Compact queue bar (spec §3/§4) ------------------------------------- */
+/* ---- Full-width queue strip above the workspace (spec §3/§4) ------------ */
 .crm-inbox-queues {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  column-gap: 2px;
+  column-gap: var(--crm-space-1);
   row-gap: 2px;
-  padding: var(--crm-space-2) var(--crm-space-3);
-  border-bottom: 1px solid var(--crm-border-subtle);
+  padding: var(--crm-space-2) var(--crm-space-4);
+  border-bottom: 1px solid var(--crm-border-strong);
+  background: var(--crm-surface-raised);
   flex-shrink: 0;
   position: relative;
+  z-index: 5;
 }
 
 .crm-inbox-queue {

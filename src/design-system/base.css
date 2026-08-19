@@ -59,6 +59,59 @@ textarea {
   outline-offset: 2px;
 }
 
+/* ---- Scrollbars — thin, cream-toned, modern ---------------------------- */
+:root {
+  /* Warm translucent thumb reads as part of the cream theme, never grey. */
+  --crm-scroll-thumb: rgba(156, 125, 25, 0.32);
+  --crm-scroll-thumb-hover: rgba(156, 125, 25, 0.55);
+  /* Light thumb for dark surfaces (e.g. the navy nav). */
+  --crm-scroll-thumb-dark: rgba(251, 248, 242, 0.30);
+  --crm-scroll-thumb-dark-hover: rgba(251, 248, 242, 0.5);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--crm-scroll-thumb) transparent;
+}
+
+/* WebKit / Chromium — a padded 8px track yields a ~4px rounded thumb. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--crm-scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-scroll-thumb-hover);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Dark navy nav — use the light thumb so it stays visible. */
+.crm-sidebar {
+  scrollbar-color: var(--crm-scroll-thumb-dark) transparent;
+}
+.crm-sidebar::-webkit-scrollbar-thumb,
+.crm-sidebar ::-webkit-scrollbar-thumb {
+  background: var(--crm-scroll-thumb-dark);
+  background-clip: padding-box;
+}
+.crm-sidebar::-webkit-scrollbar-thumb:hover,
+.crm-sidebar ::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-scroll-thumb-dark-hover);
+  background-clip: padding-box;
+}
+
 /* Accessible label that stays available to screen readers only. */
 .crm-visually-hidden {
   position: absolute;

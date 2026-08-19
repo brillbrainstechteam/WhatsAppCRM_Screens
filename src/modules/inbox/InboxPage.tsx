@@ -699,7 +699,53 @@ export default function InboxPage({ standalone = false }: { standalone?: boolean
   }
 
   return (
-    <div className={`crm-inbox-workspace${activeConvId ? '' : ' crm-inbox-workspace--list-view'}`}>
+    <div className={`crm-inbox-page${activeConvId ? '' : ' crm-inbox-page--list-view'}`}>
+      {/* ====== Full-width queue bar — sits above the workspace (§3/§4) ====== */}
+      {!isSearchMode && !isBulkMode && (
+        <div className="crm-inbox-queues">
+          {primaryViews.map(({ key, label, count }) => (
+            <button
+              key={key}
+              className={`crm-inbox-queue${view === key ? ' crm-inbox-queue--active' : ''}`}
+              onClick={() => setView(key)}
+            >
+              <span className="crm-inbox-queue__label">{label}</span>
+              {count > 0 && <span className="crm-inbox-queue__count">{count}</span>}
+            </button>
+          ))}
+          {moreViews.length > 0 && (
+            <div className="crm-inbox-more">
+              <button
+                className={`crm-inbox-queue crm-inbox-queue--more${activeViewIsMore ? ' crm-inbox-queue--active' : ''}`}
+                onClick={() => setMoreMenuOpen((v) => !v)}
+                aria-expanded={moreMenuOpen}
+              >
+                <span className="crm-inbox-queue__label">More</span>
+              </button>
+              {moreMenuOpen && (
+                <>
+                  <button className="crm-inbox-more__backdrop" aria-label="Close" onClick={() => setMoreMenuOpen(false)} />
+                  <div className="crm-inbox-more__menu" role="menu">
+                    {moreViews.map(({ key, label, count }) => (
+                      <button
+                        key={key}
+                        role="menuitem"
+                        className={`crm-inbox-more__item${view === key ? ' crm-inbox-more__item--active' : ''}`}
+                        onClick={() => { setView(key); setMoreMenuOpen(false); }}
+                      >
+                        <span>{label}</span>
+                        {count > 0 && <span className="crm-inbox-more__count">{count}</span>}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className={`crm-inbox-workspace${activeConvId ? '' : ' crm-inbox-workspace--list-view'}`}>
       {/* ====== LEFT: sidebar + list ====== */}
       <div className="crm-inbox-workspace__list">
         <div className="crm-inbox-sidebar">
@@ -763,51 +809,6 @@ export default function InboxPage({ standalone = false }: { standalone?: boolean
               </>
             )}
           </div>
-
-          {/* Queue bar — compact primary queues + More (spec §3/§4) */}
-          {!isSearchMode && !isBulkMode && (
-            <div className="crm-inbox-queues">
-              {primaryViews.map(({ key, label, count }) => (
-                <button
-                  key={key}
-                  className={`crm-inbox-queue${view === key ? ' crm-inbox-queue--active' : ''}`}
-                  onClick={() => setView(key)}
-                >
-                  <span className="crm-inbox-queue__label">{label}</span>
-                  {count > 0 && <span className="crm-inbox-queue__count">{count}</span>}
-                </button>
-              ))}
-              {moreViews.length > 0 && (
-                <div className="crm-inbox-more">
-                  <button
-                    className={`crm-inbox-queue crm-inbox-queue--more${activeViewIsMore ? ' crm-inbox-queue--active' : ''}`}
-                    onClick={() => setMoreMenuOpen((v) => !v)}
-                    aria-expanded={moreMenuOpen}
-                  >
-                    <span className="crm-inbox-queue__label">More</span>
-                  </button>
-                  {moreMenuOpen && (
-                    <>
-                      <button className="crm-inbox-more__backdrop" aria-label="Close" onClick={() => setMoreMenuOpen(false)} />
-                      <div className="crm-inbox-more__menu" role="menu">
-                        {moreViews.map(({ key, label, count }) => (
-                          <button
-                            key={key}
-                            role="menuitem"
-                            className={`crm-inbox-more__item${view === key ? ' crm-inbox-more__item--active' : ''}`}
-                            onClick={() => { setView(key); setMoreMenuOpen(false); }}
-                          >
-                            <span>{label}</span>
-                            {count > 0 && <span className="crm-inbox-more__count">{count}</span>}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Normal toolbar — Conversations · Filter · Sort · Search · Select (spec §7/§27) */}
           {!isSearchMode && !isBulkMode && (
@@ -1289,6 +1290,7 @@ export default function InboxPage({ standalone = false }: { standalone?: boolean
           }
         }}
       />
+      </div>
     </div>
   );
 }
